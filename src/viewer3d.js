@@ -3,7 +3,9 @@
 // Supports Orbit, Isometric, Overview, first-person Dungeon Crawl with Auto-Tour, Torchlight/Blueprint lighting,
 // PMREM metallic/wet-stone reflections, flickering chamber torchlights, and clickable chamber inspection.
 import * as THREE from '../vendor/three.mjs';
-import { loadPartModel } from './gltf-loader.js';
+import { disposeModel, loadPartModel } from './gltf-loader.js';
+import { createLightPool } from './light-pool.js';
+import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
 import {
   AUTO_TOUR_WAYPOINTS,
   CELL_PITCH,
@@ -35,6 +37,13 @@ const PRESETS = {
   p002: { pos: [-26, 18, 12], target: [0, 5.5, 28], mode: 'orbit', fov: 44 },
   p003: { pos: [-24, 17, 40], target: [0, 6.0, 56], mode: 'orbit', fov: 44 },
 };
+
+// The isometric and orbit presets were composed for the three-chamber entry spine; they are re-fitted
+// to whatever is built.
+const FITTED_PRESETS = new Set(['isometric', 'orbit']);
+const MAX_FIT_DISTANCE = 300;
+const TORCH_FOG = 0.0046;
+const BLUEPRINT_FOG = 0.0022;
 
 function makeEmberTexture() {
   const c = document.createElement('canvas');
@@ -115,16 +124,18 @@ function crawlElevationAt(x, z) {
 export function createDungeonViewer({ container, plateLayer, onSelect, onModeChange, onTourStatus }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b0d12);
-  scene.fog = new THREE.FogExp2(0x0b0d12, 0.0046);
+  scene.fog = new THREE.FogExp2(0x0b0d12, TORCH_FOG);
 
   const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.35, 1200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Device caps: pixel ratio, shadow map, texture size and how many chambers may be resident at once.
+  const profile = profileFromEnvironment(window);
+  renderer.setPixelRatio(profile.pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
   const torchEnvRT = buildDungeonEnvMap(renderer, false);
@@ -141,7 +152,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   const moonRim = new THREE.DirectionalLight(0x9ec0f0, 1.55);
   moonRim.position.set(-72, 96, -54);
   moonRim.castShadow = true;
-  moonRim.shadow.mapSize.set(2048, 2048);
+  moonRim.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
   moonRim.shadow.camera.left = -120;
   moonRim.shadow.camera.right = 120;
   moonRim.shadow.camera.top = 120;
@@ -237,7 +248,11 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   const openWireframes = new Map();
   const plateEls = new Map();
   const pickTargets = [];
-  const torchLights = [];
+  // Torch positions for every built chamber and bridge; a fixed pool of real lights follows the camera.
+  const torchDefs = [];
+  const torchPoolGroup = new THREE.Group();
+  scene.add(torchPoolGroup);
+  const torchPool = createLightPool(torchPoolGroup, profile.maxPointLights);
   const torchFlames = [];
   const bounds = dungeonBounds();
 
@@ -285,16 +300,17 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       ];
 
     localPositions.forEach(([lx, ly, lz, baseIntensity, distance], idx) => {
-      const pt = new THREE.PointLight(0xff9238, baseIntensity, distance, 1.5);
-      pt.position.set(node.x + lx, node.y + ly, node.z + lz);
-      scene.add(pt);
-      torchLights.push({
-        light: pt,
-        baseIntensity,
+      torchDefs.push({
+        x: node.x + lx,
+        y: node.y + ly,
+        z: node.z + lz,
+        color: 0xff9238,
+        intensity: baseIntensity,
+        distance,
+        decay: 1.5,
         phase: (node.gx * 3.1 + node.gz * 2.3 + idx * 1.9),
-        baseX: pt.position.x,
-        baseY: pt.position.y,
-        baseZ: pt.position.z,
+        // The central chamber torch matters more than the two corner ones when lights are scarce.
+        priority: idx === 0 ? 1.6 : 1,
       });
     });
   }
@@ -376,16 +392,15 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     g.add(keystone);
 
     if (bothBuilt) {
-      const bridgeTorch = new THREE.PointLight(0xff8c2b, 32, 24, 1.6);
-      bridgeTorch.position.set(mid.x, mid.y + deckY + 4.2, mid.z);
-      scene.add(bridgeTorch);
-      torchLights.push({
-        light: bridgeTorch,
-        baseIntensity: 32,
+      torchDefs.push({
+        x: mid.x,
+        y: mid.y + deckY + 4.2,
+        z: mid.z,
+        color: 0xff8c2b,
+        intensity: 32,
+        distance: 24,
+        decay: 1.6,
         phase: mid.z * 0.17 + 0.8,
-        baseX: bridgeTorch.position.x,
-        baseY: bridgeTorch.position.y,
-        baseZ: bridgeTorch.position.z,
       });
     }
 
@@ -497,7 +512,98 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   let crawlPitch = 0.05;
   const keys = new Set();
 
+  let fogBase = TORCH_FOG;
+  let exposureBase = 1.16;
+  let activePreset = null; // name of the fitted preset still in effect, cleared once the visitor moves the camera
+  let streamDirty = true;
+  let streamClock = 0;
+
+  // The torchlit fog and exposure are tuned for standing among the chambers. From the pulled-back
+  // exterior views the same fog swallows the structure, so thin it and lift exposure with distance.
+  function updateAtmosphere() {
+    if (mode === 'crawl') {
+      scene.fog.density = fogBase;
+      renderer.toneMappingExposure = exposureBase;
+      return;
+    }
+    scene.fog.density = fogDensityForDistance(fogBase, sphRadius * 1.2);
+    const far = THREE.MathUtils.clamp((sphRadius - 95) / 90, 0, 1);
+    renderer.toneMappingExposure = exposureBase * (1 + 0.5 * far);
+  }
+
+  function lightFocus() {
+    return mode === 'crawl' ? { x: crawlPos.x, y: crawlPos.y, z: crawlPos.z } : { x: target.x, y: target.y, z: target.z };
+  }
+
+  // Where the camera is, plus where it is heading, so chambers are resident before they come into view.
+  function streamFocus() {
+    if (mode !== 'crawl') return [{ x: target.x, y: target.y, z: target.z }];
+    const points = [
+      { x: crawlPos.x, y: crawlPos.y, z: crawlPos.z },
+      {
+        x: crawlPos.x + Math.sin(crawlYaw) * CELL_PITCH,
+        y: crawlPos.y,
+        z: crawlPos.z + Math.cos(crawlYaw) * CELL_PITCH,
+      },
+    ];
+    if (autoTour) {
+      const next = AUTO_TOUR_WAYPOINTS[(Math.floor(tourProgress) + 1) % AUTO_TOUR_WAYPOINTS.length];
+      points.push({ x: next.pos[0], y: next.pos[1], z: next.pos[2] });
+    }
+    return points;
+  }
+
+  function refreshTorches() {
+    torchPool.setDefs(torchDefs, lightFocus());
+  }
+
+  // Bounds of the chambers that are actually built, for framing the exterior presets.
+  function builtExtent() {
+    let minX = Infinity; let maxX = -Infinity; let minZ = Infinity; let maxZ = -Infinity;
+    for (const entry of builtGroups.values()) {
+      if (entry.node.level !== 0) continue;
+      minX = Math.min(minX, entry.node.x); maxX = Math.max(maxX, entry.node.x);
+      minZ = Math.min(minZ, entry.node.z); maxZ = Math.max(maxZ, entry.node.z);
+    }
+    if (!Number.isFinite(minX)) return null;
+    const half = CHAMBER_FOOTPRINT * 0.5;
+    const rx = (maxX - minX) * 0.5 + half;
+    const rz = (maxZ - minZ) * 0.5 + half;
+    return {
+      x: (minX + maxX) * 0.5,
+      z: (minZ + maxZ) * 0.5,
+      radius: Math.hypot(rx, rz, CHAMBER_HEIGHT * 0.5),
+    };
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name] ?? PRESETS.isometric;
+    let pos = p.pos;
+    let tgt = p.target;
+    let scale = framingScale(camera.aspect);
+    const extent = FITTED_PRESETS.has(name) ? builtExtent() : null;
+    if (extent) {
+      // Keep the composed viewing direction, re-centre on what is built and back off until it fits
+      // the narrower of the two view angles (the horizontal one on a phone held upright).
+      const dx = extent.x - p.target[0];
+      const dz = extent.z - p.target[2];
+      tgt = [extent.x, p.target[1], extent.z];
+      pos = [p.pos[0] + dx, p.pos[1], p.pos[2] + dz];
+      const composed = Math.hypot(p.pos[0] - p.target[0], p.pos[1] - p.target[1], p.pos[2] - p.target[2]);
+      const vHalf = THREE.MathUtils.degToRad(p.fov) * 0.5;
+      const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+      // The structure is much wider than it is tall, so it needs less room vertically.
+      const need = Math.max((extent.radius * 0.7) / Math.sin(vHalf), (extent.radius * 1.12) / Math.sin(hHalf));
+      // Past a point a tiny, fogged megastructure is worse than a cropped one.
+      scale = Math.max(1, Math.min(need, MAX_FIT_DISTANCE) / composed);
+    }
+    applyOrbitFromVectors(pos, tgt, p.fov, scale);
+    activePreset = FITTED_PRESETS.has(name) ? name : null;
+  }
+
   function syncCamera() {
+    streamDirty = true;
+    updateAtmosphere();
     if (mode === 'crawl') {
       camera.position.copy(crawlPos);
       const look = new THREE.Vector3(
@@ -517,12 +623,13 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     }
   }
 
-  function applyOrbitFromVectors(posArr, targetArr, fov) {
+  function applyOrbitFromVectors(posArr, targetArr, fov, scale = 1) {
     target.set(...targetArr);
     const off = new THREE.Vector3(...posArr).sub(target);
-    sphRadius = off.length();
+    const len = off.length();
+    sphRadius = len * scale;
     sphTheta = Math.atan2(off.x, off.z);
-    sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.96, 0.96));
+    sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / len, -0.96, 0.96));
     if (fov && camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -535,7 +642,9 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const isBlueprint = lightingMode === 'blueprint';
     if (isBlueprint) {
       scene.background.setHex(0x1b2432);
-      scene.fog = new THREE.FogExp2(0x1b2432, 0.0022);
+      scene.fog = new THREE.FogExp2(0x1b2432, BLUEPRINT_FOG);
+      fogBase = BLUEPRINT_FOG;
+      exposureBase = 1.28;
       scene.environment = blueprintEnvRT.texture;
       hemi.color.setHex(0xd6e6ff);
       hemi.groundColor.setHex(0x4f5a6b);
@@ -551,7 +660,9 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       renderer.toneMappingExposure = 1.28;
     } else {
       scene.background.setHex(0x0b0d12);
-      scene.fog = new THREE.FogExp2(0x0b0d12, 0.0046);
+      scene.fog = new THREE.FogExp2(0x0b0d12, TORCH_FOG);
+      fogBase = TORCH_FOG;
+      exposureBase = 1.16;
       scene.environment = torchEnvRT.texture;
       hemi.color.setHex(0x526b94);
       hemi.groundColor.setHex(0x1a1410);
@@ -574,6 +685,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       entry.floorMat.color.setHex(col);
       entry.wireMat.opacity = id === selectedId ? 0.96 : (isBlueprint ? 0.58 : 0.36);
     }
+    updateAtmosphere();
   }
 
   function resize() {
@@ -582,6 +694,8 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    // A fitted preset depends on the aspect ratio, so re-fit it while the visitor has not moved the camera.
+    if (activePreset && mode !== 'crawl') applyPreset(activePreset);
   }
 
   function makePlate(item, node) {
@@ -600,6 +714,97 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     btn.addEventListener('click', () => onSelect?.(item.id));
     plateLayer.appendChild(btn);
     return btn;
+  }
+
+  // Stand-in for a built chamber whose model is not resident: a dark block with a warm outline, so
+  // the megastructure still reads as built from the exterior views.
+  const proxyGeo = new THREE.BoxGeometry(CHAMBER_FOOTPRINT - 0.6, CHAMBER_HEIGHT, CHAMBER_FOOTPRINT - 0.6);
+  const proxyEdgeGeo = new THREE.EdgesGeometry(proxyGeo);
+  // Unlit on purpose: it costs nothing per light and never needs a shader rebuild.
+  const proxyMat = new THREE.MeshBasicMaterial({ color: 0x1d2129, side: THREE.DoubleSide });
+  const proxyEdgeMat = new THREE.LineBasicMaterial({ color: 0xb88a4c, transparent: true, opacity: 0.7 });
+
+  function makeProxy(id) {
+    const block = new THREE.Mesh(proxyGeo, proxyMat);
+    block.position.y = CHAMBER_HEIGHT * 0.5;
+    block.userData = { id, kind: 'built' };
+    block.add(new THREE.LineSegments(proxyEdgeGeo, proxyEdgeMat));
+    return block;
+  }
+
+  function removePickTargets(list) {
+    if (!list.length) return;
+    const drop = new Set(list);
+    for (let i = pickTargets.length - 1; i >= 0; i--) {
+      if (drop.has(pickTargets[i])) pickTargets.splice(i, 1);
+    }
+  }
+
+  async function loadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry) throw new Error(`unknown piece ${id}`);
+    const model = await loadPartModel(entry.url, {
+      maxTextureSize: profile.maxTextureSize,
+      maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+    });
+    if (entry.model) unloadPiece(id);
+    model.userData = { ...model.userData, id, kind: 'built' };
+    const meshes = [];
+    model.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData = { id, kind: 'built' };
+        meshes.push(obj);
+      }
+    });
+    entry.group.add(model);
+    entry.model = model;
+    entry.meshes = meshes;
+    entry.proxy.visible = false;
+    removePickTargets([entry.proxy]);
+    pickTargets.push(...meshes);
+    const box = new THREE.Box3().setFromObject(model);
+    if (Number.isFinite(box.max.y)) entry.height = Math.max(12, (box.max.y - entry.node.y) / Math.max(0.04, entry.group.scale.y));
+    return { bytes: model.userData.gpu?.bytes };
+  }
+
+  function unloadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry || !entry.model) return;
+    removePickTargets(entry.meshes);
+    disposeModel(entry.model);
+    entry.model = null;
+    entry.meshes = [];
+    entry.proxy.visible = true;
+    if (!pickTargets.includes(entry.proxy)) pickTargets.push(entry.proxy);
+  }
+
+  const streamer = new PieceStreamer({
+    profile,
+    load: loadPiece,
+    unload: unloadPiece,
+    onError: (id, err) => console.error(`Failed loading ${id}:`, err),
+  });
+
+  function registerBuilt(item, node) {
+    const group = new THREE.Group();
+    group.position.set(node.x, node.y, node.z);
+    group.userData = { id: item.id, kind: 'built' };
+    const proxy = makeProxy(item.id);
+    group.add(proxy);
+    dungeonRoot.add(group);
+    pickTargets.push(proxy);
+    builtGroups.set(item.id, {
+      group,
+      proxy,
+      model: null,
+      meshes: [],
+      url: item.part.gltfUrl,
+      node,
+      height: CHAMBER_HEIGHT,
+    });
+    plateEls.set(item.id, makePlate(item, node));
+    addChamberTorches(node);
+    streamer.add(item.id, { x: node.x, y: node.y + 4, z: node.z });
   }
 
   function selectItem(id) {
@@ -636,39 +841,22 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       }
     }
 
-    // Load built PBR glTF chambers & create open socket wireframes
-    const loads = [];
+    // Register built chambers (stand-ins first) & create open socket wireframes
     for (const item of index.items) {
       const node = chamberNode(item.id);
       if (!node) continue;
       if (item.built && item.part?.gltfUrl) {
-        loads.push(
-          loadPartModel(item.part.gltfUrl)
-            .then((model) => {
-              model.position.set(node.x, node.y, node.z);
-              model.userData = { id: item.id, kind: 'built' };
-              model.traverse((obj) => {
-                if (obj.isMesh) {
-                  obj.userData = { id: item.id, kind: 'built' };
-                  pickTargets.push(obj);
-                }
-              });
-              dungeonRoot.add(model);
-              const box = new THREE.Box3().setFromObject(model);
-              const height = Math.max(12, box.max.y - node.y);
-              builtGroups.set(item.id, { group: model, node, height });
-              plateEls.set(item.id, makePlate(item, node));
-              addChamberTorches(node);
-            })
-            .catch((err) => {
-              console.error(`Failed loading ${item.id}:`, err);
-            }),
-        );
+        registerBuilt(item, node);
       } else {
         createOpenChamberSocket(item, node);
       }
     }
-    await Promise.all(loads);
+    refreshTorches();
+    // Re-frame the opening view around what is built, unless the visitor has already moved the camera.
+    if (activePreset && mode !== 'crawl') applyPreset(activePreset);
+    // Bring in the chambers around the camera (nearest first, within the device budget) before returning.
+    streamer.update(streamFocus());
+    await streamer.whenIdle();
   }
 
   function setAutoTour(enabled) {
@@ -681,6 +869,8 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       }
       onModeChange?.('crawl');
       onTourStatus?.(true, AUTO_TOUR_WAYPOINTS[0].label);
+      activePreset = null;
+      updateAtmosphere();
     } else {
       onTourStatus?.(false, '');
     }
@@ -696,15 +886,14 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       crawlPos.set(0, 2.75, -13.5);
       crawlYaw = 0;
       crawlPitch = 0.06;
+      activePreset = null;
       syncCamera();
     } else if (nextMode === 'isometric') {
       mode = 'isometric';
-      const p = PRESETS.isometric;
-      applyOrbitFromVectors(p.pos, p.target, p.fov);
+      applyPreset('isometric');
     } else {
       mode = 'orbit';
-      const p = PRESETS.orbit;
-      applyOrbitFromVectors(p.pos, p.target, p.fov);
+      applyPreset('orbit');
     }
     onModeChange?.(mode);
   }
@@ -714,7 +903,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     onTourStatus?.(false, '');
     const p = PRESETS[name] ?? PRESETS.isometric;
     mode = p.mode === 'isometric' ? 'isometric' : 'orbit';
-    applyOrbitFromVectors(p.pos, p.target, p.fov);
+    applyPreset(PRESETS[name] ? name : 'isometric');
     onModeChange?.(mode);
   }
 
@@ -723,6 +912,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     if (!node) return;
     autoTour = false;
     onTourStatus?.(false, '');
+    activePreset = null;
     if (mode === 'crawl') {
       crawlPos.set(node.x, node.y + node.walkY, node.z - 8.5);
       crawlYaw = 0;
@@ -738,7 +928,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       camera.updateProjectionMatrix();
     }
     target.set(node.x, node.y + h * 0.42, node.z);
-    sphRadius = Math.max(30, h * 2.15);
+    sphRadius = Math.max(30, h * 2.15) * framingScale(camera.aspect);
     sphPhi = 1.06;
     syncCamera();
     onModeChange?.(mode);
@@ -789,6 +979,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const dy = e.clientY - lastY;
     if (Math.hypot(dx, dy) > 3) {
       moved = true;
+      activePreset = null;
       if (autoTour) setAutoTour(false);
     }
     lastX = e.clientX;
@@ -823,6 +1014,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       stepWalk(-Math.sign(e.deltaY) * 2.8, 0);
     } else {
       sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 18, 280);
+      activePreset = null;
       syncCamera();
     }
   }, { passive: false });
@@ -894,23 +1086,16 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     if (!item || !item.id || builtGroups.has(item.id) || !item.part?.gltfUrl) return;
     const node = chamberNode(item.id);
     if (!node) return;
-    try {
-      const model = await loadPartModel(item.part.gltfUrl);
-      model.position.set(node.x, node.y, node.z);
-      model.scale.set(1, 0.04, 1);
-      model.userData = { id: item.id, kind: 'built' };
-      dungeonRoot.add(model);
-      builtGroups.set(item.id, { group: model, node, height: CHAMBER_HEIGHT });
-      plateEls.set(item.id, makePlate(item, node));
-      addChamberTorches(node);
-      risingModels.push({ model, progress: 0.04 });
-      const bg = beaconGroups.get(item.id);
-      if (bg) { dungeonRoot.remove(bg); beaconGroups.delete(item.id); }
-      const bp = beaconPlates.get(item.id);
-      if (bp) { bp.remove(); beaconPlates.delete(item.id); }
-    } catch (err) {
-      console.error('Live chamber install failed:', err);
-    }
+    registerBuilt(item, node);
+    const entry = builtGroups.get(item.id);
+    entry.group.scale.set(1, 0.04, 1);
+    risingModels.push({ model: entry.group, progress: 0.04 });
+    const bg = beaconGroups.get(item.id);
+    if (bg) { dungeonRoot.remove(bg); beaconGroups.delete(item.id); }
+    const bp = beaconPlates.get(item.id);
+    if (bp) { bp.remove(); beaconPlates.delete(item.id); }
+    refreshTorches();
+    streamDirty = true;
   }
 
   const proj = new THREE.Vector3();
@@ -999,10 +1184,22 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
 
     // Organic torchlight flicker & flame dance
     const torchMult = lightingMode === 'blueprint' ? 0.35 : 1.0;
-    for (const t of torchLights) {
+    torchPool.step(dt);
+    for (const slot of torchPool.slots) {
+      const t = slot.def;
+      if (!t) continue;
       const flick = 1 + 0.13 * Math.sin(sec * 7.3 + t.phase) + 0.07 * Math.sin(sec * 15.1 + t.phase * 1.7);
-      t.light.intensity = t.baseIntensity * flick * torchMult;
-      t.light.position.y = t.baseY + Math.sin(sec * 9.2 + t.phase) * 0.08;
+      slot.light.intensity = t.intensity * flick * torchMult * slot.fade;
+      slot.light.position.y = t.y + Math.sin(sec * 9.2 + t.phase) * 0.08;
+    }
+
+    // Re-plan which chambers and torches are resident a few times a second, sooner after a camera move.
+    streamClock += dt;
+    if (streamClock > 0.25 && (streamDirty || autoTour || streamClock > 1)) {
+      streamClock = 0;
+      streamDirty = false;
+      streamer.update(streamFocus());
+      torchPool.update(lightFocus());
     }
     for (const f of torchFlames) {
       const s = 0.88 + 0.22 * Math.sin(sec * 11.4 + f.phase);
@@ -1039,6 +1236,21 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     raf = requestAnimationFrame(tick);
   }
 
+  function getStats() {
+    return {
+      tier: profile.tier,
+      pixelRatio: renderer.getPixelRatio(),
+      shadowMapSize: profile.shadowMapSize,
+      maxTextureSize: profile.maxTextureSize,
+      pointLights: torchPool.size + 1,
+      lightPositions: torchPool.defCount + 1,
+      pieces: streamer.stats(),
+      render: { ...renderer.info.render },
+      memory: { ...renderer.info.memory },
+    };
+  }
+  window.__viewerStats = getStats;
+
   resize();
   focusPreset('isometric');
   raf = requestAnimationFrame(tick);
@@ -1056,8 +1268,14 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     stepWalk,
     setLiveConstruction,
     installLivePiece,
+    getStats,
     dispose() {
       cancelAnimationFrame(raf);
+      for (const id of builtGroups.keys()) unloadPiece(id);
+      proxyGeo.dispose();
+      proxyEdgeGeo.dispose();
+      proxyMat.dispose();
+      proxyEdgeMat.dispose();
       torchEnvRT.dispose();
       blueprintEnvRT.dispose();
       renderer.dispose();
