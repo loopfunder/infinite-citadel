@@ -1,4 +1,4 @@
-// Spec 27B deterministic chronological replay engine for Orchard Street Asset Study.
+// Spec 27B deterministic chronological replay engine for Infinite Citadel.
 import { deskUrl, PROJECT_SLUG } from './activity.js';
 
 export async function readTimeline(get = fetch) {

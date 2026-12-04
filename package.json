@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Infinite Citadel: modular architectural towers and civic buildings submitted as embedded glTF 2.0 text bundles.",
+  "description": "Infinite Citadel: collaborative 3D roguelike dungeon chambers sculpted in Blender as interlocking PBR glTF 2.0 modules.",
   "scripts": {
     "test": "node --test 'test/*.test.mjs' 'tools/desk-check/test/*.test.mjs'",
     "check": "node tools/desk-check/local.mjs",

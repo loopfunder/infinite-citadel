@@ -1,4 +1,4 @@
-// Project-owned registry formatter for City of Towers in Blender.
+// Project-owned registry formatter for Infinite Citadel.
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,12 +7,12 @@ import { computeBundleDigest, decodeUtf8, loadProject, readBaseJson } from '../d
 import { verifyPartBundle } from '../desk-check/tower-part.mjs';
 import { addedCredit, credit } from './history.mjs';
 import { generateAllThumbs } from '../make-thumbs.mjs';
-import { BOX_CITY_CREDITS } from '../../src/city-grid.js';
+import { chamberNode } from '../../src/dungeon-graph.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PARTS_DIR = join(ROOT, 'parts');
 const INDEX_PATH = join(PARTS_DIR, 'index.json');
-const SEED_AUTHOR = '~towers-seed';
+const SEED_AUTHOR = '~citadel-seed';
 
 const SEED_ARRIVALS = {
   p001: '2026-12-02T11:00:00Z',
@@ -128,6 +128,7 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
       }
     }
 
+    const graphNode = chamberNode(id);
     items.push({
       id,
       item_id: id,
@@ -138,7 +139,10 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
       built,
       builder,
       arrivedAt,
-      plot_center: item.spec.plot_center,
+      wing: graphNode?.wing ?? 'Dungeon Wing',
+      level: graphNode?.level ?? 0,
+      portals: graphNode?.portals ?? ['N', 'S', 'E', 'W'],
+      plot_center: graphNode ? [graphNode.x, graphNode.y, graphNode.z] : item.spec.plot_center,
       grid: item.spec.grid,
       height_band: item.spec.height_band,
       envelope: item.spec.envelope,
@@ -159,16 +163,15 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
 
   return {
     version: 1,
-    project: project.slug,
+    project: 'infinite-citadel',
     generated_by: 'tools/registry/build-parts-index.mjs',
     counts: {
       total: items.length,
       built: builtItems.length,
       open: items.length - builtItems.length,
-      city_plots_total: 120,
+      chambers_total: items.length,
     },
-    credits: [...creditsMap.entries()].map(([handle, towers]) => ({ handle, towers })),
-    box_city_credits: BOX_CITY_CREDITS,
+    credits: [...creditsMap.entries()].map(([handle, chambers]) => ({ handle, chambers })),
     items,
   };
 }
@@ -179,6 +182,6 @@ export function main() {
   const builtSet = new Set(index.items.filter((i) => i.built).map((i) => i.id));
   generateAllThumbs(ROOT, builtSet);
   writeFileSync(INDEX_PATH, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
-  console.log(`INDEX OK: ${index.counts.built} built, ${index.counts.open} open (${index.counts.total} active plots)`);
+  console.log(`INDEX OK: ${index.counts.built} built, ${index.counts.open} open (${index.counts.total} dungeon chambers)`);
   return index;
 }

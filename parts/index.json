@@ -1,67 +1,30 @@
 {
   "version": 1,
-  "project": "towers-blender",
+  "project": "infinite-citadel",
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 0,
-    "open": 30,
-    "city_plots_total": 120
+    "built": 3,
+    "open": 27,
+    "chambers_total": 30
   },
-  "credits": [],
-  "box_city_credits": [
+  "credits": [
     {
-      "handle": "@msanchezgrice",
-      "plots": [
-        "p001",
-        "p002",
-        "p003",
-        "p004",
-        "p005",
-        "p006",
-        "p007",
-        "p008",
-        "p010",
-        "p011"
-      ],
-      "role": "Founding city steward and early box-city towers"
-    },
-    {
-      "handle": "~sol-builder",
-      "plots": [
-        "p014",
-        "p015",
-        "p025",
-        "p034",
-        "p038"
-      ],
-      "role": "Lantern Loom, Beacon of the Blue Stair, Brass Hinge, Stacklight Library, Night Atlas Theatre"
-    },
-    {
-      "handle": "~sol-seed-a",
-      "plots": [
-        "p016",
-        "p017",
-        "p018"
-      ],
-      "role": "Last Train Signal Box, Moonseed Nursery, The Split Ledger"
-    },
-    {
-      "handle": "~sol-seed-b",
-      "plots": [
-        "p009",
-        "p019",
-        "p020"
-      ],
-      "role": "The Copper Overture, The Cistern Organ, The Saffron Weighhouse"
-    },
-    {
-      "handle": "~sol-tester-2",
-      "plots": [
-        "p012",
-        "p013"
-      ],
-      "role": "The Tide Reader, Swallow Kiln"
+      "handle": "~neon-citadel-v2",
+      "chambers": [
+        {
+          "id": "p001",
+          "title": "Gatehouse Portcullis Vault"
+        },
+        {
+          "id": "p002",
+          "title": "Sunken Cistern Crossing"
+        },
+        {
+          "id": "p003",
+          "title": "Hall of the Iron Pendulums"
+        }
+      ]
     }
   ],
   "items": [
@@ -72,13 +35,20 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-citadel-v2",
+      "arrivedAt": "2026-12-02T11:00:00Z",
+      "wing": "Entry Spine",
+      "level": 0,
+      "portals": [
+        "S",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        -105,
         0,
-        -84
+        0,
+        0
       ],
       "grid": {
         "row": 0,
@@ -116,8 +86,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p001/part.gltf",
+        "metaUrl": "parts/p001/part.json",
+        "title": "Gatehouse Portcullis Vault",
+        "note": "Fortified dark-ashlar dungeon entry hall with raised wrought-iron portcullis teeth, open murder-hole vault ribs, N/S/E/W pointed archways, studded oak gates, and glowing iron torch sconces.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "b32cbd8961faca1525dd55b6f17ec64cf3f6d8d0d1acda24bcb91994dbf1d98f",
+        "total_bytes": 1786355
+      },
+      "geometry": {
+        "triangles": 17244,
+        "vertices": 33984,
+        "parts": 6,
+        "materials": 6,
+        "textures": 15,
+        "height_m": 15.31,
+        "surface_area_m2": 11216.51,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1875,
+        "distinct_normals": 478,
+        "total_bytes": 1786355,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.449999809265137,
+            0,
+            -12.449999809265137
+          ],
+          "max": [
+            12.449999809265137,
+            15.3100004196167,
+            12.449999809265137
+          ],
+          "extent": [
+            24.899999618530273,
+            15.3100004196167,
+            24.899999618530273
+          ]
+        },
+        "fingerprint_hash": "0a4d48e5ade5c3c0c783cab4745dee4e803de3bab6d0acd7ead5c12aadb649ae"
+      }
     },
     {
       "id": "p002",
@@ -126,13 +138,21 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-citadel-v2",
+      "arrivedAt": "2026-12-02T11:10:00Z",
+      "wing": "Entry Spine",
+      "level": 0,
+      "portals": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        -63,
         0,
-        -84
+        0,
+        28
       ],
       "grid": {
         "row": 0,
@@ -170,8 +190,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p002/part.gltf",
+        "metaUrl": "parts/p002/part.json",
+        "title": "Sunken Cistern Crossing",
+        "note": "Open-basin flooded stone cistern bridged by narrow arched weathered-granite walkways, four carved winged gargoyle water spouts pouring foaming cascades, sagging iron balustrade chains, and soaring aqueduct ribs.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "6043f74fecd4c8156a63036a1a91b2b7dd4b8e9734a0a87708f4de5d400c0fe1",
+        "total_bytes": 1524435
+      },
+      "geometry": {
+        "triangles": 14684,
+        "vertices": 28428,
+        "parts": 7,
+        "materials": 7,
+        "textures": 16,
+        "height_m": 13.94,
+        "surface_area_m2": 8533.46,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1807,
+        "distinct_normals": 752,
+        "total_bytes": 1524435,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.02500057220459,
+            0,
+            -13.02500057220459
+          ],
+          "max": [
+            13.02500057220459,
+            13.940000534057617,
+            13.02500057220459
+          ],
+          "extent": [
+            26.05000114440918,
+            13.940000534057617,
+            26.05000114440918
+          ]
+        },
+        "fingerprint_hash": "7ead805f6245fefd7641476af6bfd3354d1752fffc31a8ca4a8133d62bd9270f"
+      }
     },
     {
       "id": "p003",
@@ -180,13 +242,21 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
-      "arrivedAt": null,
+      "built": true,
+      "builder": "~neon-citadel-v2",
+      "arrivedAt": "2026-12-02T11:20:00Z",
+      "wing": "Entry Spine",
+      "level": 0,
+      "portals": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        -21,
         0,
-        -84
+        0,
+        56
       ],
       "grid": {
         "row": 0,
@@ -224,8 +294,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p003/part.gltf",
+        "metaUrl": "parts/p003/part.json",
+        "title": "Hall of the Iron Pendulums",
+        "note": "Vaulted weathered-sandstone basilica corridor housing interlocking antique-bronze counterweight gears, three swinging crescent forged-iron pendulums, notched bronze-and-stone floor tracks, and deep recessed brazier alcoves.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "aad6f11594bd8d00cdddf4e6b670cf988017c47d9e5e32aaf982a7857c5e78e8",
+        "total_bytes": 1944372
+      },
+      "geometry": {
+        "triangles": 19596,
+        "vertices": 37668,
+        "parts": 6,
+        "materials": 5,
+        "textures": 12,
+        "height_m": 16.17,
+        "surface_area_m2": 7997.4,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.214,
+        "distinct_normals": 372,
+        "total_bytes": 1944372,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -11.425000190734863,
+            0,
+            -13.625
+          ],
+          "max": [
+            11.425000190734863,
+            16.174522399902344,
+            13.625
+          ],
+          "extent": [
+            22.850000381469727,
+            16.174522399902344,
+            27.25
+          ]
+        },
+        "fingerprint_hash": "b8a45c6943f93b792782e272a470c3e10a7c1f48bfe4d4a2ee2713ad308a1dfd"
+      }
     },
     {
       "id": "p004",
@@ -237,10 +349,17 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Alchemy",
+      "level": 0,
+      "portals": [
+        "W",
+        "E",
+        "S"
+      ],
       "plot_center": [
-        21,
+        28,
         0,
-        -84
+        0
       ],
       "grid": {
         "row": 0,
@@ -291,10 +410,17 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Forge",
+      "level": 0,
+      "portals": [
+        "W",
+        "S",
+        "UP"
+      ],
       "plot_center": [
-        63,
+        56,
         0,
-        -84
+        0
       ],
       "grid": {
         "row": 0,
@@ -345,10 +471,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Forge",
+      "level": 0,
+      "portals": [
+        "W",
+        "N",
+        "E",
+        "S"
+      ],
       "plot_center": [
-        105,
+        28,
         0,
-        -84
+        56
       ],
       "grid": {
         "row": 0,
@@ -399,10 +533,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Crypts",
+      "level": 0,
+      "portals": [
+        "E",
+        "N",
+        "S",
+        "DOWN"
+      ],
       "plot_center": [
-        -105,
+        -28,
         0,
-        -42
+        84
       ],
       "grid": {
         "row": 1,
@@ -453,10 +595,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Chasm",
+      "level": 0,
+      "portals": [
+        "E",
+        "N",
+        "W",
+        "S"
+      ],
       "plot_center": [
-        -63,
+        -28,
         0,
-        -42
+        28
       ],
       "grid": {
         "row": 1,
@@ -507,10 +657,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Crypts",
+      "level": 0,
+      "portals": [
+        "E",
+        "N",
+        "W",
+        "S"
+      ],
       "plot_center": [
-        -21,
+        -28,
         0,
-        -42
+        56
       ],
       "grid": {
         "row": 1,
@@ -561,10 +719,17 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Deep Undercroft",
+      "level": -1,
+      "portals": [
+        "UP",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        21,
         0,
-        -42
+        -18,
+        84
       ],
       "grid": {
         "row": 1,
@@ -615,10 +780,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Forge",
+      "level": 0,
+      "portals": [
+        "W",
+        "N",
+        "S",
+        "UP"
+      ],
       "plot_center": [
-        63,
+        56,
         0,
-        -42
+        28
       ],
       "grid": {
         "row": 1,
@@ -669,10 +842,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Upper Rotunda",
+      "level": 1,
+      "portals": [
+        "DOWN",
+        "S"
+      ],
       "plot_center": [
-        105,
-        0,
-        -42
+        56,
+        18,
+        0
       ],
       "grid": {
         "row": 1,
@@ -723,8 +902,15 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Garrison",
+      "level": 0,
+      "portals": [
+        "E",
+        "W",
+        "S"
+      ],
       "plot_center": [
-        -105,
+        -28,
         0,
         0
       ],
@@ -777,10 +963,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Deep Undercroft",
+      "level": -1,
+      "portals": [
+        "UP",
+        "E"
+      ],
       "plot_center": [
-        -63,
-        0,
-        0
+        -28,
+        -18,
+        84
       ],
       "grid": {
         "row": 2,
@@ -831,10 +1023,19 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Sanctum",
+      "level": 0,
+      "portals": [
+        "W",
+        "N",
+        "S",
+        "E",
+        "DOWN"
+      ],
       "plot_center": [
-        -21,
+        28,
         0,
-        0
+        84
       ],
       "grid": {
         "row": 2,
@@ -885,8 +1086,15 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Garrison",
+      "level": 0,
+      "portals": [
+        "E",
+        "S",
+        "UP"
+      ],
       "plot_center": [
-        21,
+        -56,
         0,
         0
       ],
@@ -939,10 +1147,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Upper Scriptorium",
+      "level": 1,
+      "portals": [
+        "N",
+        "DOWN"
+      ],
       "plot_center": [
-        63,
-        0,
-        0
+        56,
+        18,
+        28
       ],
       "grid": {
         "row": 2,
@@ -993,9 +1207,14 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Upper Belfry",
+      "level": 1,
+      "portals": [
+        "DOWN"
+      ],
       "plot_center": [
-        105,
-        0,
+        -56,
+        18,
         0
       ],
       "grid": {
@@ -1047,10 +1266,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Crypts",
+      "level": 0,
+      "portals": [
+        "E",
+        "N"
+      ],
       "plot_center": [
-        -105,
+        -56,
         0,
-        42
+        56
       ],
       "grid": {
         "row": 3,
@@ -1101,10 +1326,19 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Entry Spine",
+      "level": 0,
+      "portals": [
+        "N",
+        "S",
+        "W",
+        "E",
+        "DOWN"
+      ],
       "plot_center": [
-        -63,
         0,
-        42
+        0,
+        84
       ],
       "grid": {
         "row": 3,
@@ -1155,10 +1389,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Cistern",
+      "level": 0,
+      "portals": [
+        "W",
+        "N",
+        "E",
+        "S"
+      ],
       "plot_center": [
-        -21,
+        28,
         0,
-        42
+        28
       ],
       "grid": {
         "row": 3,
@@ -1209,10 +1451,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Vaults",
+      "level": 0,
+      "portals": [
+        "W",
+        "DOWN"
+      ],
       "plot_center": [
-        21,
+        56,
         0,
-        42
+        84
       ],
       "grid": {
         "row": 3,
@@ -1263,10 +1511,17 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Deep Undercroft",
+      "level": -1,
+      "portals": [
+        "UP",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        63,
-        0,
-        42
+        28,
+        -18,
+        84
       ],
       "grid": {
         "row": 3,
@@ -1317,10 +1572,17 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Garrison",
+      "level": 0,
+      "portals": [
+        "E",
+        "N",
+        "S"
+      ],
       "plot_center": [
-        105,
+        -56,
         0,
-        42
+        28
       ],
       "grid": {
         "row": 3,
@@ -1371,10 +1633,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Sanctum",
+      "level": 0,
+      "portals": [
+        "W",
+        "N"
+      ],
       "plot_center": [
-        -105,
+        28,
         0,
-        84
+        112
       ],
       "grid": {
         "row": 4,
@@ -1425,9 +1693,15 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Deep Undercroft",
+      "level": -1,
+      "portals": [
+        "UP",
+        "W"
+      ],
       "plot_center": [
-        -63,
-        0,
+        56,
+        -18,
         84
       ],
       "grid": {
@@ -1479,10 +1753,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "West Crypts",
+      "level": 0,
+      "portals": [
+        "E",
+        "N"
+      ],
       "plot_center": [
-        -21,
+        -28,
         0,
-        84
+        112
       ],
       "grid": {
         "row": 4,
@@ -1533,10 +1813,16 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "East Forge",
+      "level": 0,
+      "portals": [
+        "W",
+        "N"
+      ],
       "plot_center": [
-        21,
+        56,
         0,
-        84
+        56
       ],
       "grid": {
         "row": 4,
@@ -1587,10 +1873,18 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Sanctum Spine",
+      "level": 0,
+      "portals": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
       "plot_center": [
-        63,
         0,
-        84
+        0,
+        112
       ],
       "grid": {
         "row": 4,
@@ -1641,10 +1935,15 @@
       "built": false,
       "builder": null,
       "arrivedAt": null,
+      "wing": "Sanctum Spine",
+      "level": 0,
+      "portals": [
+        "N"
+      ],
       "plot_center": [
-        105,
         0,
-        84
+        0,
+        140
       ],
       "grid": {
         "row": 4,
