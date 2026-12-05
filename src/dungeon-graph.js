@@ -157,3 +157,49 @@ export const AUTO_TOUR_WAYPOINTS = Object.freeze([
   { pos: [0, 4.8, 34.0], look: [0, 4.4, 18], label: 'Returning Across the Cistern' },
   { pos: [0, 3.1, 10.0], look: [0, 3.8, -8], label: 'Returning Through the Gatehouse' },
 ]);
+
+// Threshold bridges between neighbouring chambers (built by the viewer): a flagstone deck between two
+// piers with a low curb on each side. Links into the Sunken Cistern sit on its raised walkway.
+export const THRESHOLD = Object.freeze({
+  span: 7.4,
+  width: 6.8,
+  deckY: 0.72,
+  cisternDeckY: 1.85, // the middle of a ramp that rises this much from end to end
+  cisternRampRise: 2.26,
+  curbHeight: 1.05,
+});
+
+export function thresholdDeckTop(edge) {
+  const cistern = edge.from?.id === 'p002' || edge.to?.id === 'p002' || edge.a === 'p002' || edge.b === 'p002';
+  return (edge.mid?.y ?? 0) + (cistern ? THRESHOLD.cisternDeckY : THRESHOLD.deckY);
+}
+
+// Lowest eye height a camera may fly at near (x, z) so it clears a threshold's deck and curbs by
+// `clearance` metres. The lift is full over the middle of the deck and ramps in over its first metre
+// or so; it is 0 beyond the deck ends, where the camera is still inside a chamber doorway (portcullis
+// teeth, lintels) and must not be pushed up into them.
+export function tourEyeFloor(x, z, edges, { clearance = 1.5 } = {}) {
+  const inner = THRESHOLD.span / 2 - 1.2;
+  const outer = THRESHOLD.span / 2 + 0.3;
+  let floor = 0;
+  for (const e of edges) {
+    if (e.type && e.type !== 'horizontal') continue;
+    const along = Math.abs(e.axis === 'x' ? x - e.mid.x : z - e.mid.z);
+    const across = Math.abs(e.axis === 'x' ? z - e.mid.z : x - e.mid.x);
+    if (across > THRESHOLD.width / 2 + 1 || along >= outer) continue;
+    const t = along <= inner ? 1 : (outer - along) / (outer - inner);
+    const s = t * t * (3 - 2 * t);
+    const need = thresholdDeckTop(e) + THRESHOLD.curbHeight + clearance;
+    floor = Math.max(floor, need * s);
+  }
+  return floor;
+}
+
+// The torchlit rig is tuned for standing inside a chamber. Seen from outside and far away the same
+// rig leaves the megastructure a dark silhouette, so the exterior views scale up the sky fill
+// (hemisphere + ambient), the moon key light and the exposure with camera distance.
+export function exteriorLightScale(distance) {
+  const t = Math.min(1, Math.max(0, (distance - 30) / 120));
+  const s = t * t * (3 - 2 * t);
+  return { fill: 1 + 2.4 * s, key: 1 + 1.1 * s, exposure: 1 + 0.6 * s };
+}

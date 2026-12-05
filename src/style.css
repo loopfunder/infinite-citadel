@@ -155,6 +155,8 @@ a { color: var(--accent-strong); }
 
 .maker-plate {
   position: absolute;
+  left: 0;
+  top: 0;
   pointer-events: auto;
   background: rgba(17, 21, 30, 0.92);
   border: 1px solid rgba(229, 150, 56, 0.45);
@@ -175,6 +177,20 @@ a { color: var(--accent-strong); }
 .maker-plate.is-live {
   border-color: #ffae4d;
   background: rgba(46, 26, 12, 0.92);
+}
+/* A plate with no room for its full label collapses to its id (see src/plate-layout.js). */
+.maker-plate.is-compact {
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+}
+.maker-plate.is-compact > * { display: none; }
+.maker-plate.is-compact::before {
+  content: attr(data-short);
+  font-weight: 600;
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: #f6efe2;
+  white-space: nowrap;
 }
 .plate-title { font-weight: 600; color: #f6efe2; white-space: nowrap; }
 .plate-maker { color: #c7b8a0; font-size: 0.66rem; white-space: nowrap; }
@@ -320,6 +336,12 @@ a { color: var(--accent-strong); }
   flex-wrap: wrap;
 }
 .live-strip label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+
+/* On a phone only the selected plate carries its maker line, so the labels cover less of the scene. */
+@media (max-width: 600px) {
+  .maker-plate { font-size: 0.66rem; padding: 0.18rem 0.46rem; }
+  .maker-plate:not(.is-selected):not(.is-live) .plate-maker { display: none; }
+}
 
 @media (max-width: 960px) {
   .hero, .workspace { grid-template-columns: 1fr; }

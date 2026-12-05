@@ -5,7 +5,8 @@
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { createLightPool } from './light-pool.js';
-import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { PieceStreamer, fitOrbitToPoints, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { createPlateOverlay } from './plate-layout.js';
 import {
   AUTO_TOUR_WAYPOINTS,
   CELL_PITCH,
@@ -14,7 +15,11 @@ import {
   DUNGEON_NODES,
   chamberLinks,
   chamberNode,
+  THRESHOLD,
   dungeonBounds,
+  exteriorLightScale,
+  thresholdDeckTop,
+  tourEyeFloor,
 } from './dungeon-graph.js';
 
 const TIER_WIRE_COLORS = {
@@ -254,6 +259,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   scene.add(torchPoolGroup);
   const torchPool = createLightPool(torchPoolGroup, profile.maxPointLights);
   const torchFlames = [];
+  const thresholdEdges = []; // threshold bridges in the scene, for the auto-tour head room
   const bounds = dungeonBounds();
 
   function addSupportFoundation(node, isBuilt) {
@@ -322,14 +328,22 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     g.position.set(mid.x, mid.y, mid.z);
     if (axis === 'x') g.rotation.y = Math.PI / 2;
 
-    const span = 7.4;
-    const width = 6.8;
+    const span = THRESHOLD.span;
+    const width = THRESHOLD.width;
     const isCisternLink = from.id === 'p002' || to.id === 'p002';
-    const deckY = isCisternLink ? 1.85 : 0.72;
+    const deckY = thresholdDeckTop(edge) - mid.y;
+    thresholdEdges.push(edge);
 
-    // Flagstone threshold deck
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 1.1, span), trimStoneMat);
+    // Flagstone threshold deck. A link into the Sunken Cistern climbs to its raised walkway, so its
+    // deck is a ramp (level with the lower chamber's floor at one end) rather than a waist-high block
+    // standing in that chamber's doorway.
+    const cistern = from.id === 'p002' ? from : to;
+    // +1 when the cistern end is local +z (the group is turned a quarter for links along x).
+    const cisternDir = isCisternLink ? Math.sign(axis === 'x' ? cistern.x - mid.x : cistern.z - mid.z) : 0;
+    const tilt = isCisternLink ? Math.atan2(THRESHOLD.cisternRampRise, span) : 0;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 1.1, span / Math.cos(tilt)), trimStoneMat);
     deck.position.y = deckY - 0.55;
+    deck.rotation.x = -cisternDir * tilt;
     deck.castShadow = true;
     deck.receiveShadow = true;
     g.add(deck);
@@ -338,18 +352,6 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const under = new THREE.Mesh(new THREE.BoxGeometry(width - 0.8, 3.6, span - 1.2), basaltMat);
     under.position.y = deckY - 2.6;
     g.add(under);
-
-    // Stepped transition ramps if connecting to Sunken Cistern's elevated walkway
-    if (isCisternLink) {
-      const cisternIsPositiveZ = (axis === 'z' && to.id === 'p002') || (axis === 'x' && to.id === 'p002');
-      const dir = cisternIsPositiveZ ? 1 : -1;
-      for (let s = 0; s < 4; s++) {
-        const step = new THREE.Mesh(new THREE.BoxGeometry(width - 1.2, 0.36, 1.35), trimStoneMat);
-        step.position.set(0, 0.8 + s * 0.42, dir * (-2.2 + s * 1.45));
-        step.receiveShadow = true;
-        g.add(step);
-      }
-    }
 
     // Twin stone doorway piers + overhead Gothic threshold lintel
     const pierGeo = new THREE.BoxGeometry(1.15, 7.6, 2.2);
@@ -361,8 +363,9 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       g.add(pier);
 
       // Low parapet curb
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.05, span), trimStoneMat);
-      curb.position.set(side * (width * 0.5 - 0.25), deckY + 0.52, 0);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.55, THRESHOLD.curbHeight, span / Math.cos(tilt)), trimStoneMat);
+      curb.position.set(side * (width * 0.5 - 0.25), deckY + THRESHOLD.curbHeight * 0.5, 0);
+      curb.rotation.x = -cisternDir * tilt;
       g.add(curb);
 
       // Iron wall brazier & glowing ember flame on each threshold pier
@@ -512,6 +515,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   let crawlPitch = 0.05;
   const keys = new Set();
 
+  const lightBase = { hemi: 0.52, ambient: 0.32, moonRim: 1.55, warmFill: 0.58 };
   let fogBase = TORCH_FOG;
   let exposureBase = 1.16;
   let activePreset = null; // name of the fitted preset still in effect, cleared once the visitor moves the camera
@@ -520,15 +524,25 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
 
   // The torchlit fog and exposure are tuned for standing among the chambers. From the pulled-back
   // exterior views the same fog swallows the structure, so thin it and lift exposure with distance.
+  // The exterior views also lift the sky fill and moon key (see exteriorLightScale); the blueprint
+  // rig is already bright, so it takes only a little of that.
   function updateAtmosphere() {
-    if (mode === 'crawl') {
+    const inside = mode === 'crawl';
+    const raw = exteriorLightScale(inside ? 0 : sphRadius);
+    const k = lightingMode === 'blueprint' ? 0.25 : 1;
+    const fill = 1 + (raw.fill - 1) * k;
+    const key = 1 + (raw.key - 1) * k;
+    hemi.intensity = lightBase.hemi * fill;
+    ambient.intensity = lightBase.ambient * fill;
+    moonRim.intensity = lightBase.moonRim * key;
+    warmFill.intensity = lightBase.warmFill * key;
+    if (inside) {
       scene.fog.density = fogBase;
       renderer.toneMappingExposure = exposureBase;
       return;
     }
     scene.fog.density = fogDensityForDistance(fogBase, sphRadius * 1.2);
-    const far = THREE.MathUtils.clamp((sphRadius - 95) / 90, 0, 1);
-    renderer.toneMappingExposure = exposureBase * (1 + 0.5 * far);
+    renderer.toneMappingExposure = exposureBase * (1 + (raw.exposure - 1) * (lightingMode === 'blueprint' ? 0.5 : 1));
   }
 
   function lightFocus() {
@@ -576,6 +590,17 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     };
   }
 
+  function builtCorners() {
+    const half = CHAMBER_FOOTPRINT * 0.5;
+    const pts = [];
+    for (const entry of builtGroups.values()) {
+      const { x, y, z } = entry.node;
+      const top = y + (entry.height ?? CHAMBER_HEIGHT);
+      for (const dx of [-half, half]) for (const dz of [-half, half]) for (const yy of [y, top]) pts.push({ x: x + dx, y: yy, z: z + dz });
+    }
+    return pts;
+  }
+
   function applyPreset(name) {
     const p = PRESETS[name] ?? PRESETS.isometric;
     let pos = p.pos;
@@ -583,19 +608,22 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     let scale = framingScale(camera.aspect);
     const extent = FITTED_PRESETS.has(name) ? builtExtent() : null;
     if (extent) {
-      // Keep the composed viewing direction, re-centre on what is built and back off until it fits
-      // the narrower of the two view angles (the horizontal one on a phone held upright).
-      const dx = extent.x - p.target[0];
-      const dz = extent.z - p.target[2];
-      tgt = [extent.x, p.target[1], extent.z];
-      pos = [p.pos[0] + dx, p.pos[1], p.pos[2] + dz];
-      const composed = Math.hypot(p.pos[0] - p.target[0], p.pos[1] - p.target[1], p.pos[2] - p.target[2]);
-      const vHalf = THREE.MathUtils.degToRad(p.fov) * 0.5;
-      const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
-      // The structure is much wider than it is tall, so it needs less room vertically.
-      const need = Math.max((extent.radius * 0.7) / Math.sin(vHalf), (extent.radius * 1.12) / Math.sin(hHalf));
+      // Keep the composed viewing direction, then frame the corners of every built chamber exactly
+      // (so a phone held upright shows the whole cluster, centred, instead of cropping its ends).
+      const off = new THREE.Vector3(p.pos[0] - p.target[0], p.pos[1] - p.target[1], p.pos[2] - p.target[2]);
+      const composed = off.length();
+      off.normalize();
+      const fit = fitOrbitToPoints({
+        points: builtCorners(),
+        target: { x: extent.x, y: p.target[1], z: extent.z },
+        dir: off,
+        fovDeg: p.fov,
+        aspect: camera.aspect,
+      });
+      tgt = [fit.target.x, fit.target.y, fit.target.z];
+      pos = [tgt[0] + off.x * composed, tgt[1] + off.y * composed, tgt[2] + off.z * composed];
       // Past a point a tiny, fogged megastructure is worse than a cropped one.
-      scale = Math.max(1, Math.min(need, MAX_FIT_DISTANCE) / composed);
+      scale = Math.max(0.75, Math.min(fit.distance, MAX_FIT_DISTANCE) / composed);
     }
     applyOrbitFromVectors(pos, tgt, p.fov, scale);
     activePreset = FITTED_PRESETS.has(name) ? name : null;
@@ -655,6 +683,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       moonRim.intensity = 2.15;
       warmFill.color.setHex(0xfff0dd);
       warmFill.intensity = 1.15;
+      Object.assign(lightBase, { hemi: 1.45, ambient: 0.72, moonRim: 2.15, warmFill: 1.15 });
       abyssGlow.intensity = 18;
       embers.visible = false;
       renderer.toneMappingExposure = 1.28;
@@ -673,6 +702,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       moonRim.intensity = 1.55;
       warmFill.color.setHex(0xffb46b);
       warmFill.intensity = 0.58;
+      Object.assign(lightBase, { hemi: 0.52, ambient: 0.32, moonRim: 1.55, warmFill: 0.58 });
       abyssGlow.intensity = 40;
       embers.visible = true;
       renderer.toneMappingExposure = 1.16;
@@ -703,6 +733,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     btn.type = 'button';
     btn.className = 'maker-plate';
     btn.dataset.id = item.id;
+    btn.dataset.short = item.id.toUpperCase();
     const titleSpan = document.createElement('span');
     titleSpan.className = 'plate-title';
     titleSpan.textContent = `${item.id.toUpperCase()} · ${item.part?.title ?? item.title}`;
@@ -746,6 +777,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const model = await loadPartModel(entry.url, {
       maxTextureSize: profile.maxTextureSize,
       maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+      decodeConcurrency: profile.maxConcurrentDecodes,
     });
     if (entry.model) unloadPiece(id);
     model.userData = { ...model.userData, id, kind: 'built' };
@@ -934,13 +966,17 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     onModeChange?.(mode);
   }
 
+  // Build replay: pieces not yet built at the scrubbed moment are hidden and give their GPU memory
+  // back; scrubbing forward again streams them back in.
   function setVisibleIds(visibleSet) {
     for (const [id, entry] of builtGroups.entries()) {
       const show = !visibleSet || visibleSet.has(id);
       entry.group.visible = show;
+      streamer.setHidden(id, !show);
       const plate = plateEls.get(id);
       if (plate) plate.style.display = show ? '' : 'none';
     }
+    streamer.update(streamFocus());
   }
 
   function stepWalk(forward, strafe) {
@@ -1070,6 +1106,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       beaconGroups.set(id, bg);
       const badge = document.createElement('div');
       badge.className = 'maker-plate is-live';
+      badge.dataset.short = id.toUpperCase();
       const strong = document.createElement('span');
       strong.className = 'plate-title';
       strong.textContent = `${id.toUpperCase()} · Forging now`;
@@ -1099,39 +1136,50 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   }
 
   const proj = new THREE.Vector3();
+  const plateOverlay = createPlateOverlay();
+  const plateItems = [];
+  function pushPlate(id, el, x, y, z) {
+    proj.set(x, y, z);
+    const depth = camera.position.distanceTo(proj);
+    proj.project(camera);
+    plateItems.push({
+      id,
+      el,
+      x: (proj.x * 0.5 + 0.5) * plateW,
+      y: (-proj.y * 0.5 + 0.5) * plateH,
+      depth,
+      behind: proj.z > 1 || proj.z < -1,
+    });
+  }
+  let plateW = 0;
+  let plateH = 0;
+  // Plates are laid out together each frame: the selected and nearest ones in full, nudged apart
+  // and kept inside the canvas, the rest collapsed to their id or hidden (see plate-layout.js).
   function updatePlates() {
-    const w = renderer.domElement.clientWidth;
-    const h = renderer.domElement.clientHeight;
+    plateW = renderer.domElement.clientWidth;
+    plateH = renderer.domElement.clientHeight;
     const showPlates = mode !== 'crawl';
+    plateItems.length = 0;
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el) continue;
       if (!showPlates || !entry.group.visible) {
-        el.style.opacity = '0';
+        plateOverlay.hide(el);
         continue;
       }
-      proj.set(entry.node.x, entry.node.y + entry.height + 2.2, entry.node.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) {
-        el.style.opacity = '0';
-        continue;
-      }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      pushPlate(id, el, entry.node.x, entry.node.y + entry.height + 2.2, entry.node.z);
     }
     for (const [id, bg] of beaconGroups.entries()) {
       const el = beaconPlates.get(id);
       if (!el) continue;
-      if (!showPlates) { el.style.opacity = '0'; continue; }
+      if (!showPlates) {
+        plateOverlay.hide(el);
+        continue;
+      }
       const n = bg.userData.node;
-      proj.set(n.x, n.y + 11, n.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      pushPlate(`live:${id}`, el, n.x, n.y + 11, n.z);
     }
+    plateOverlay.apply(plateItems, { width: plateW, height: plateH, selectedId });
   }
 
   const tourPosVec = new THREE.Vector3();
@@ -1150,6 +1198,13 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
 
     tourPosVec.set(...w0.pos).lerp(new THREE.Vector3(...w1.pos), smooth);
     tourLookVec.set(...w0.look).lerp(new THREE.Vector3(...w1.look), smooth);
+    // Rise over the threshold decks and curbs instead of skimming them at knee height.
+    const eyeFloor = tourEyeFloor(tourPosVec.x, tourPosVec.z, thresholdEdges);
+    if (tourPosVec.y < eyeFloor) {
+      const lift = eyeFloor - tourPosVec.y;
+      tourPosVec.y += lift;
+      tourLookVec.y += lift * 0.8;
+    }
     crawlPos.copy(tourPosVec);
 
     const dir = tourLookVec.clone().sub(tourPosVec).normalize();
