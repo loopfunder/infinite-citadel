@@ -120,8 +120,10 @@ export function layoutPlates(plates, {
   return plates.map((p) => result.get(p.id));
 }
 
-// Applies layoutPlates to plate elements. Sizes are measured from the elements themselves (once per
-// mode, then cached) so the layout follows whatever the stylesheet makes of them.
+// Applies layoutPlates to plate elements. Sizes are measured from the elements themselves so the
+// layout follows whatever the stylesheet makes of them: the mode an element is in now is measured
+// every frame (a plate grows when it is selected), the other mode is remembered from the last time
+// the element was in it.
 // items: [{ id, el, x, y, depth, behind }]; elements are positioned with a transform from the
 // top-left corner of the overlay and get the `is-compact` class when collapsed.
 export function createPlateOverlay() {
@@ -134,7 +136,7 @@ export function createPlateOverlay() {
     }
     const key = compact ? 'compact' : 'full';
     const isCompact = el.classList.contains('is-compact');
-    if (!entry[key] && isCompact === compact && el.offsetWidth > 0) {
+    if (isCompact === compact && el.offsetWidth > 0) {
       entry[key] = { w: el.offsetWidth, h: el.offsetHeight };
     }
     if (entry[key]) return entry[key];

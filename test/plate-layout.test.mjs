@@ -157,3 +157,21 @@ test('the overlay positions elements, collapses the overflow and hides the rest'
   const again = overlay.apply(items, { ...PHONE, selectedId: 'p002' });
   assertTidy(again, PHONE.width, PHONE.height);
 });
+
+test('a plate that grows (newly selected, so it shows its maker line) is measured again', () => {
+  let wide = false;
+  const el = {
+    dataset: { short: 'P001' },
+    style: {},
+    classList: { contains: () => false, toggle: () => {} },
+    get offsetWidth() { return wide ? 260 : 120; },
+    get offsetHeight() { return wide ? 40 : 22; },
+  };
+  const overlay = createPlateOverlay();
+  const first = overlay.apply([{ id: 'p001', el, x: 200, y: 200, depth: 10 }], { ...PHONE });
+  assert.equal(first[0].width, 120);
+  wide = true;
+  const second = overlay.apply([{ id: 'p001', el, x: 200, y: 200, depth: 10 }], { ...PHONE });
+  assert.equal(second[0].width, 260);
+  assert.equal(second[0].height, 40);
+});
