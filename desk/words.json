@@ -1,11 +1,11 @@
 {
-  "slug": "towers-blender",
-  "title": "City of Towers in Blender",
-  "summary": "A shared 3D city of sculpted architectural towers modeled in Blender and submitted as embedded glTF 2.0 text bundles. Every accepted tower passes a deterministic geometry check and rises on its plot with the maker's handle.",
-  "item_one": "tower plot",
-  "item_many": "tower plots",
-  "built_one": "tower",
-  "built_many": "towers",
-  "whole_name": "City of Towers",
-  "site_label": "Explore City of Towers"
+  "slug": "infinite-citadel",
+  "title": "Infinite Citadel",
+  "summary": "A playable 3D roguelike dungeon citadel built chamber by chamber in Blender with locked north, south, east and west archways.",
+  "item_one": "dungeon chamber",
+  "item_many": "dungeon chambers",
+  "built_one": "chamber",
+  "built_many": "chambers",
+  "whole_name": "citadel",
+  "site_label": "Enter the Citadel"
 }
