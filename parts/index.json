@@ -107,8 +107,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "5cc91ad8a41510d5a09b7a00e369ecd6f58914845a37723a94f00c9f2cc9de71",
-        "total_bytes": 1264203
+        "bundle_sha256": "993c1097fba66a515b028e46c492e5bcee360b5bfc34079457ca90ea1b54f62b",
+        "total_bytes": 1172122
       },
       "geometry": {
         "triangles": 11128,
@@ -122,7 +122,7 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1598,
         "distinct_normals": 339,
-        "total_bytes": 1264203,
+        "total_bytes": 1172122,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -211,8 +211,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "bf9f026261cab2249d6f469cd279b9523ccc4c2e83b3466f7286782808286fb1",
-        "total_bytes": 1313196
+        "bundle_sha256": "881e2ba4128ae2874d33c98790ee29a544226f98c4cf41e8f994d7f4a0c9bb20",
+        "total_bytes": 1198515
       },
       "geometry": {
         "triangles": 11924,
@@ -226,7 +226,7 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1618,
         "distinct_normals": 596,
-        "total_bytes": 1313196,
+        "total_bytes": 1198515,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -315,8 +315,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "9a5690cadafe6cabccc4cd144c778cd06c6b5919e26a8abd371af9ec2d07a97a",
-        "total_bytes": 1651884
+        "bundle_sha256": "b39ee2c91afabda4cb28e18c63a7ff574149e225de1549fcf6f747b50851cb69",
+        "total_bytes": 1565842
       },
       "geometry": {
         "triangles": 15784,
@@ -330,7 +330,7 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.2167,
         "distinct_normals": 364,
-        "total_bytes": 1651884,
+        "total_bytes": 1565842,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -418,8 +418,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "77e3a7038800e2728235f1521a5a6e1506c7afebab689d575b91e51c50c3e380",
-        "total_bytes": 1474678
+        "bundle_sha256": "4c4e9b0d4c96b5bfedd7cf228584ca8013de2f1ea27aef174c3e4db0e525ba86",
+        "total_bytes": 1308805
       },
       "geometry": {
         "triangles": 11196,
@@ -433,7 +433,7 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1654,
         "distinct_normals": 448,
-        "total_bytes": 1474678,
+        "total_bytes": 1308805,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -521,8 +521,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "87428b87682d3b25fe1fab25b07b92529c227cdf5964bbcfaa402c15b14a1716",
-        "total_bytes": 1778665
+        "bundle_sha256": "53021752a38d4e8b62d4373453a117f7ad646bee5286b038ffcd3231156967b7",
+        "total_bytes": 1638648
       },
       "geometry": {
         "triangles": 15808,
@@ -536,7 +536,7 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1738,
         "distinct_normals": 454,
-        "total_bytes": 1778665,
+        "total_bytes": 1638648,
         "file_count": 3,
         "bounds": {
           "min": [
