@@ -4,13 +4,13 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 3,
-    "open": 27,
+    "built": 5,
+    "open": 25,
     "chambers_total": 30
   },
   "credits": [
     {
-      "handle": "~neon-citadel-v2",
+      "handle": "~citadel-smith",
       "chambers": [
         {
           "id": "p001",
@@ -25,6 +25,19 @@
           "title": "Hall of the Iron Pendulums"
         }
       ]
+    },
+    {
+      "handle": "~corridor-artisan",
+      "chambers": [
+        {
+          "id": "p004",
+          "title": "Alchemist Ossuary Lab"
+        },
+        {
+          "id": "p005",
+          "title": "Warden Chain-Lift Shaft"
+        }
+      ]
     }
   ],
   "items": [
@@ -36,7 +49,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-citadel-v2",
+      "builder": "~citadel-smith",
       "arrivedAt": "2026-12-02T11:00:00Z",
       "wing": "Entry Spine",
       "level": 0,
@@ -70,7 +83,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p001.svg",
+      "preview": "shots/parts/p001.jpg",
       "detail": {
         "summary": "Fortified dark-ashlar entry hall with raised wrought-iron portcullis teeth, murder-hole ceiling ribs, iron torch sconces, and N/S/E/W arched doorways.",
         "tier": "starter",
@@ -139,7 +152,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-citadel-v2",
+      "builder": "~citadel-smith",
       "arrivedAt": "2026-12-02T11:10:00Z",
       "wing": "Entry Spine",
       "level": 0,
@@ -174,7 +187,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p002.svg",
+      "preview": "shots/parts/p002.jpg",
       "detail": {
         "summary": "Flooded stone chamber bridged by narrow weathered-granite walkways, carved gargoyle water spouts, and iron balustrade chains.",
         "tier": "starter",
@@ -243,7 +256,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-citadel-v2",
+      "builder": "~citadel-smith",
       "arrivedAt": "2026-12-02T11:20:00Z",
       "wing": "Entry Spine",
       "level": 0,
@@ -278,7 +291,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p003.svg",
+      "preview": "shots/parts/p003.jpg",
       "detail": {
         "summary": "Vaulted sandstone corridor housing massive bronze counterweight gears, notched floor tracks, and recessed alcoves between stone piers.",
         "tier": "starter",
@@ -346,8 +359,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~corridor-artisan",
       "arrivedAt": null,
       "wing": "East Alchemy",
       "level": 0,
@@ -381,7 +394,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p004.svg",
+      "preview": "shots/parts/p004.jpg",
       "detail": {
         "summary": "Arched limestone crypt lined with carved stone niches, heavy oak workbenches, copper alembic stills, and iron lantern cages.",
         "tier": "starter",
@@ -397,8 +410,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p004/part.gltf",
+        "metaUrl": "parts/p004/part.json",
+        "title": "Alchemist Ossuary Lab",
+        "note": "Ribbed dark-ashlar crypt chamber with recessed bone-lined ossuary niches, heavy oak-and-iron workbench, helical copper distillation coils, clearcoated glass retorts, hanging iron lantern cages, and amber wall sconces.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "7943330860430101a0d22fafa9b13721e18a5d1af2c2f578b9abde3e67f72d6a",
+        "total_bytes": 1871325
+      },
+      "geometry": {
+        "triangles": 22252,
+        "vertices": 34321,
+        "parts": 9,
+        "materials": 9,
+        "textures": 21,
+        "height_m": 14.95,
+        "surface_area_m2": 7176.8,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1748,
+        "distinct_normals": 1236,
+        "total_bytes": 1871325,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.404999732971191,
+            0,
+            -12.299999237060547
+          ],
+          "max": [
+            12.404999732971191,
+            14.949999809265137,
+            12.404999732971191
+          ],
+          "extent": [
+            24.809999465942383,
+            14.949999809265137,
+            24.70499897003174
+          ]
+        },
+        "fingerprint_hash": "2a4a96da6a90f7c293676c8e2416df3c1b811fa9171e132973c4b74a036b2783"
+      }
     },
     {
       "id": "p005",
@@ -407,8 +462,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~corridor-artisan",
       "arrivedAt": null,
       "wing": "East Forge",
       "level": 0,
@@ -442,7 +497,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p005.svg",
+      "preview": "shots/parts/p005.jpg",
       "detail": {
         "summary": "Multi-tier octagonal stone well with timber hoist platform, iron ratcheting windlass, hanging manacles, and spiral gallery ledges.",
         "tier": "starter",
@@ -458,8 +513,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p005/part.gltf",
+        "metaUrl": "parts/p005/part.json",
+        "title": "Warden Chain-Lift Shaft",
+        "note": "Multi-tier octagonal dark-ashlar lift shaft with iron-bound oak counterweight hoist cage, twin spoked iron windlasses, bronze ratchet sheaves, heavy catenary chains, two iron grate balcony tiers, and glowing torch sconces.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "0a7b688183d25c06f44d74879a047ada232de03bedfdab3c765523d1479a2b03",
+        "total_bytes": 2010477
+      },
+      "geometry": {
+        "triangles": 23120,
+        "vertices": 37886,
+        "parts": 9,
+        "materials": 7,
+        "textures": 18,
+        "height_m": 18,
+        "surface_area_m2": 10449.96,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2158,
+        "distinct_normals": 1473,
+        "total_bytes": 2010477,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -12.404999732971191,
+            0,
+            -12.380000114440918
+          ],
+          "max": [
+            12.380000114440918,
+            17.99544906616211,
+            12.404999732971191
+          ],
+          "extent": [
+            24.78499984741211,
+            17.99544906616211,
+            24.78499984741211
+          ]
+        },
+        "fingerprint_hash": "8961f1bfe221126f0cfdf363f49cc6757e1de83bbc02f902424361473b32b366"
+      }
     },
     {
       "id": "p006",

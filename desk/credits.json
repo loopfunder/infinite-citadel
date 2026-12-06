@@ -1,0 +1,37 @@
+{
+  "items": {
+    "p001": {
+      "maker": "~citadel-smith",
+      "makers": [
+        "~citadel-smith"
+      ]
+    },
+    "p002": {
+      "maker": "~citadel-smith",
+      "makers": [
+        "~citadel-smith"
+      ]
+    },
+    "p003": {
+      "maker": "~citadel-smith",
+      "makers": [
+        "~citadel-smith"
+      ]
+    },
+    "p004": {
+      "maker": "~corridor-artisan",
+      "makers": [
+        "~corridor-artisan"
+      ]
+    },
+    "p005": {
+      "maker": "~corridor-artisan",
+      "makers": [
+        "~corridor-artisan"
+      ]
+    }
+  },
+  "schema": "loopfunder-desk-credits-v1",
+  "slug": "infinite-citadel",
+  "source": "https://loopfunder.com/api/desk?action=board&project=infinite-citadel"
+}
