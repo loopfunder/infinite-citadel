@@ -17,8 +17,8 @@ def _clear_scene():
 
 def _hash2(ix, iy, seed=0):
     n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0x7FFFFFFF
-    n = ((n >> 13) ^ n) * 1274126177
-    return ((n >> 16) ^ n & 0xFFFF) / 65535.0
+    n = (((n >> 13) ^ n) * 1274126177) & 0xFFFFFFFF
+    return (((n >> 16) ^ n) & 0xFFFF) / 65535.0
 
 
 def _vnoise(x, y, seed=0):
