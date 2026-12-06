@@ -278,7 +278,7 @@ for (const t of TICKETS) {
         min_off_axis_area_share: cfg.min_off_axis_area_share,
         min_distinct_normals: cfg.min_distinct_normals,
         max_texture_dim: 1024,
-        max_files: 2,
+        max_files: 3,
         max_bytes: 2097152,
         min_distance: cfg.min_distance,
       },

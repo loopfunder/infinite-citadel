@@ -7,6 +7,16 @@
   "registry": "build-parts-index.mjs",
   "slotKind": "bundle",
   "probeFile": "part.json",
+  "bundleFiles": [
+    "build.py",
+    "part.gltf",
+    "part.json"
+  ],
+  "allowedExtensions": [
+    "KHR_texture_transform",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_clearcoat"
+  ],
   "seedIds": [],
   "specs": true,
   "pages": [
