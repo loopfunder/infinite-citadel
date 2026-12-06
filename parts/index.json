@@ -107,41 +107,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "cd61e9e5256d1ccd881805834d017ad9565c9d55d2cf08633fe35ae316a8b875",
-        "total_bytes": 1807201
+        "bundle_sha256": "5cc91ad8a41510d5a09b7a00e369ecd6f58914845a37723a94f00c9f2cc9de71",
+        "total_bytes": 1264203
       },
       "geometry": {
-        "triangles": 17244,
-        "vertices": 33984,
+        "triangles": 11128,
+        "vertices": 22524,
         "parts": 6,
         "materials": 6,
         "textures": 15,
         "height_m": 15.31,
-        "surface_area_m2": 11216.51,
+        "surface_area_m2": 9080.99,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1875,
-        "distinct_normals": 478,
-        "total_bytes": 1807201,
+        "off_axis_area_share": 0.1598,
+        "distinct_normals": 339,
+        "total_bytes": 1264203,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.449999809265137,
+            -12.450000762939453,
             0,
             -12.449999809265137
           ],
           "max": [
-            12.449999809265137,
+            12.450000762939453,
             15.3100004196167,
-            12.449999809265137
+            12.450000762939453
           ],
           "extent": [
-            24.899999618530273,
+            24.900001525878906,
             15.3100004196167,
-            24.899999618530273
+            24.90000057220459
           ]
         },
-        "fingerprint_hash": "0a4d48e5ade5c3c0c783cab4745dee4e803de3bab6d0acd7ead5c12aadb649ae"
+        "fingerprint_hash": "e80fed78b3ae6cd6b48223c65fb4a6cc4a314162b3e069bec0fb12c2f070851b"
       }
     },
     {
@@ -211,22 +211,22 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "1105fa36d09336a484b9c38223efaeb8a03f4ee3ec958b1d331956559af46eef",
-        "total_bytes": 1545420
+        "bundle_sha256": "bf9f026261cab2249d6f469cd279b9523ccc4c2e83b3466f7286782808286fb1",
+        "total_bytes": 1313196
       },
       "geometry": {
-        "triangles": 14684,
-        "vertices": 28428,
+        "triangles": 11924,
+        "vertices": 22816,
         "parts": 7,
         "materials": 7,
         "textures": 16,
         "height_m": 13.94,
-        "surface_area_m2": 8533.46,
+        "surface_area_m2": 6865.82,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1807,
-        "distinct_normals": 752,
-        "total_bytes": 1545420,
+        "off_axis_area_share": 0.1618,
+        "distinct_normals": 596,
+        "total_bytes": 1313196,
         "file_count": 3,
         "bounds": {
           "min": [
@@ -236,16 +236,16 @@
           ],
           "max": [
             13.02500057220459,
-            13.940000534057617,
+            13.9399995803833,
             13.02500057220459
           ],
           "extent": [
             26.05000114440918,
-            13.940000534057617,
+            13.9399995803833,
             26.05000114440918
           ]
         },
-        "fingerprint_hash": "7ead805f6245fefd7641476af6bfd3354d1752fffc31a8ca4a8133d62bd9270f"
+        "fingerprint_hash": "309103e90f9661bbc41ea1822bd400a0c8ab5b67e8afeff93e46e1fb6e0b77bf"
       }
     },
     {
@@ -315,41 +315,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "dabcdc02828b3ec28a14728dacbbf244cf95f97ca02d9587ecb92eef6f7b21f0",
-        "total_bytes": 1963151
+        "bundle_sha256": "9a5690cadafe6cabccc4cd144c778cd06c6b5919e26a8abd371af9ec2d07a97a",
+        "total_bytes": 1651884
       },
       "geometry": {
-        "triangles": 19596,
-        "vertices": 37668,
+        "triangles": 15784,
+        "vertices": 31034,
         "parts": 6,
         "materials": 5,
         "textures": 12,
         "height_m": 16.17,
-        "surface_area_m2": 7997.4,
+        "surface_area_m2": 5435.8,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.214,
-        "distinct_normals": 372,
-        "total_bytes": 1963151,
+        "off_axis_area_share": 0.2167,
+        "distinct_normals": 364,
+        "total_bytes": 1651884,
         "file_count": 3,
         "bounds": {
           "min": [
-            -11.425000190734863,
+            -11.424999237060547,
             0,
             -13.625
           ],
           "max": [
-            11.425000190734863,
-            16.174522399902344,
+            11.424999237060547,
+            16.174999237060547,
             13.625
           ],
           "extent": [
-            22.850000381469727,
-            16.174522399902344,
+            22.849998474121094,
+            16.174999237060547,
             27.25
           ]
         },
-        "fingerprint_hash": "b8a45c6943f93b792782e272a470c3e10a7c1f48bfe4d4a2ee2713ad308a1dfd"
+        "fingerprint_hash": "c88478c5d60ed4b22e40f0e54ac2996fdb674eaab33dee0a5913d97d0b3e6a0d"
       }
     },
     {
@@ -418,41 +418,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "2c9b4c38ad858f9f8e55700ceb2c3ead84c646c547ff8a710691268d835f6f2a",
-        "total_bytes": 1893805
+        "bundle_sha256": "77e3a7038800e2728235f1521a5a6e1506c7afebab689d575b91e51c50c3e380",
+        "total_bytes": 1474678
       },
       "geometry": {
-        "triangles": 22252,
-        "vertices": 34321,
+        "triangles": 11196,
+        "vertices": 24238,
         "parts": 9,
         "materials": 9,
         "textures": 21,
         "height_m": 14.95,
-        "surface_area_m2": 7176.8,
+        "surface_area_m2": 6543.48,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1748,
-        "distinct_normals": 1236,
-        "total_bytes": 1893805,
+        "off_axis_area_share": 0.1654,
+        "distinct_normals": 448,
+        "total_bytes": 1474678,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.404999732971191,
+            -12.40000057220459,
             0,
-            -12.299999237060547
+            -12.350000381469727
           ],
           "max": [
-            12.404999732971191,
+            12.40000057220459,
             14.949999809265137,
-            12.404999732971191
+            12.40000057220459
           ],
           "extent": [
-            24.809999465942383,
+            24.80000114440918,
             14.949999809265137,
-            24.70499897003174
+            24.750000953674316
           ]
         },
-        "fingerprint_hash": "2a4a96da6a90f7c293676c8e2416df3c1b811fa9171e132973c4b74a036b2783"
+        "fingerprint_hash": "64107eaffc115e138a9c0c79d99506b06d7c9d75eecdcd07dd1ee96098819091"
       }
     },
     {
@@ -521,41 +521,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "322906336ff5c16c8f4485a8235f88b32b8c55fb0571eeedeb43220df502d2c9",
-        "total_bytes": 2033751
+        "bundle_sha256": "87428b87682d3b25fe1fab25b07b92529c227cdf5964bbcfaa402c15b14a1716",
+        "total_bytes": 1778665
       },
       "geometry": {
-        "triangles": 23120,
-        "vertices": 37886,
+        "triangles": 15808,
+        "vertices": 31512,
         "parts": 9,
         "materials": 7,
         "textures": 18,
         "height_m": 18,
-        "surface_area_m2": 10449.96,
+        "surface_area_m2": 8057.15,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2158,
-        "distinct_normals": 1473,
-        "total_bytes": 2033751,
+        "off_axis_area_share": 0.1738,
+        "distinct_normals": 454,
+        "total_bytes": 1778665,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.404999732971191,
+            -12.380000114440918,
             0,
-            -12.380000114440918
+            -12.379999160766602
           ],
           "max": [
             12.380000114440918,
-            17.99544906616211,
-            12.404999732971191
+            17.9950008392334,
+            12.380000114440918
           ],
           "extent": [
-            24.78499984741211,
-            17.99544906616211,
-            24.78499984741211
+            24.760000228881836,
+            17.9950008392334,
+            24.75999927520752
           ]
         },
-        "fingerprint_hash": "8961f1bfe221126f0cfdf363f49cc6757e1de83bbc02f902424361473b32b366"
+        "fingerprint_hash": "1e9d589b7ef0b12fa7f91818c419bd5b173debe9b4f2c15d3c3159353ec24b92"
       }
     },
     {
