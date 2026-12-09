@@ -43,11 +43,19 @@ print(json.dumps({"min": min(vals), "max": max(vals), "distinct": len(set(round(
 test('every built chamber part.gltf embeds textured non-white-out albedo maps', () => {
   for (const id of builtPartDirs) {
     const gltf = JSON.parse(readFileSync(join(PARTS_DIR, id, 'part.gltf'), 'utf8'));
-    const albedos = (gltf.images ?? []).filter((im) => /albedo/i.test(im.name ?? ''));
+    const baseColorSources = new Set();
+    for (const mat of gltf.materials ?? []) {
+      const texIdx = mat?.pbrMetallicRoughness?.baseColorTexture?.index;
+      const srcIdx = Number.isInteger(texIdx) ? gltf.textures?.[texIdx]?.source : null;
+      if (Number.isInteger(srcIdx)) baseColorSources.add(srcIdx);
+    }
+    const albedos = (gltf.images ?? []).filter((im, idx) => /albedo/i.test(im.name ?? '') || baseColorSources.has(idx));
     assert.ok(albedos.length > 0, `${id}/part.gltf should embed albedo textures`);
     for (const im of albedos) {
-      const bv = gltf.bufferViews[im.bufferView];
-      assert.ok(bv && bv.byteLength >= 2000, `${id} ${im.name} looks degenerate/solid-white (${bv?.byteLength} B)`);
+      const byteLen = Number.isInteger(im.bufferView)
+        ? gltf.bufferViews?.[im.bufferView]?.byteLength
+        : (typeof im.uri === 'string' && im.uri.includes(',') ? Buffer.from(im.uri.slice(im.uri.indexOf(',') + 1), 'base64').length : 0);
+      assert.ok(byteLen >= 2000, `${id} ${im.name || 'image'} looks degenerate/solid-white (${byteLen} B)`);
     }
   }
 });
