@@ -2,6 +2,7 @@
 // Renders an interlocking torchlit 3D roguelike dungeon megastructure suspended over an abyssal cavern.
 // Supports Orbit, Isometric, Overview, first-person Dungeon Crawl with Auto-Tour, Torchlight/Blueprint lighting,
 // PMREM metallic/wet-stone reflections, flickering chamber torchlights, and clickable chamber inspection.
+import { buildScenery, canPick } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { createLightPool } from './light-pool.js';
@@ -128,8 +129,9 @@ function crawlElevationAt(x, z) {
 
 export function createDungeonViewer({ container, plateLayer, onSelect, onModeChange, onTourStatus }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0d12);
-  scene.fog = new THREE.FogExp2(0x0b0d12, TORCH_FOG);
+  scene.add(buildScenery());
+  scene.background = new THREE.Color(0x142239);
+  scene.fog = new THREE.FogExp2(0x142239, TORCH_FOG);
 
   const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.35, 1200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -171,7 +173,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   warmFill.position.set(68, 42, 86);
   scene.add(warmFill);
 
-  const abyssGlow = new THREE.PointLight(0x274060, 40, 220, 1.6);
+  const abyssGlow = new THREE.PointLight(0xff5e27, 180, 220, 1.6);
   abyssGlow.position.set(0, -34, 42);
   scene.add(abyssGlow);
 
@@ -246,6 +248,9 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   // Containers for dynamic dungeon graph elements
   const dungeonRoot = new THREE.Group();
   scene.add(dungeonRoot);
+  const plans = new THREE.Group();
+  plans.visible = false;
+  dungeonRoot.add(plans);
   const connectorsGroup = new THREE.Group();
   dungeonRoot.add(connectorsGroup);
 
@@ -286,7 +291,9 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       // Subtle abyssal foundation column outline under open main-nave slots
       const col = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.6, 48, 6), basaltMat);
       col.position.y = -24.5;
+      plans.add(g);
       g.add(col);
+      return;
     }
     abyssGroup.add(g);
   }
@@ -420,7 +427,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       const mat = new THREE.LineBasicMaterial({ color: 0xe6a147, transparent: true, opacity: 0.42 });
       const shaft = new THREE.LineSegments(edges, mat);
       shaft.position.set(mid.x, mid.y + 4, mid.z);
-      connectorsGroup.add(shaft);
+      plans.add(shaft);
       return;
     }
 
@@ -432,7 +439,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const mat = new THREE.LineBasicMaterial({ color: 0xb67b39, transparent: true, opacity: 0.34 });
     const corridor = new THREE.LineSegments(edges, mat);
     corridor.position.set(mid.x, mid.y + 2.6, mid.z);
-    connectorsGroup.add(corridor);
+    plans.add(corridor);
   }
 
   function createOpenChamberSocket(item, node) {
@@ -495,6 +502,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     pickTargets.push(hit);
 
     dungeonRoot.add(group);
+    group.visible = isSelected || lightingMode === 'blueprint';
     openWireframes.set(item.id, { group, wireMat, floorMat, portalMat, tier: item.tier });
   }
 
@@ -688,8 +696,8 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       embers.visible = false;
       renderer.toneMappingExposure = 1.28;
     } else {
-      scene.background.setHex(0x0b0d12);
-      scene.fog = new THREE.FogExp2(0x0b0d12, TORCH_FOG);
+      scene.background.setHex(0x142239);
+      scene.fog = new THREE.FogExp2(0x142239, TORCH_FOG);
       fogBase = TORCH_FOG;
       exposureBase = 1.16;
       scene.environment = torchEnvRT.texture;
@@ -703,14 +711,16 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       warmFill.color.setHex(0xffb46b);
       warmFill.intensity = 0.58;
       Object.assign(lightBase, { hemi: 0.52, ambient: 0.32, moonRim: 1.55, warmFill: 0.58 });
-      abyssGlow.intensity = 40;
+      abyssGlow.intensity = 180;
       embers.visible = true;
       renderer.toneMappingExposure = 1.16;
     }
 
+    plans.visible = isBlueprint;
     const palette = isBlueprint ? TIER_BLUEPRINT_COLORS : TIER_WIRE_COLORS;
     for (const [id, entry] of openWireframes.entries()) {
       const col = palette[entry.tier] ?? palette.starter;
+      entry.group.visible = isBlueprint || id === selectedId;
       entry.wireMat.color.setHex(col);
       entry.floorMat.color.setHex(col);
       entry.wireMat.opacity = id === selectedId ? 0.96 : (isBlueprint ? 0.58 : 0.36);
@@ -847,6 +857,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const isBlueprint = lightingMode === 'blueprint';
     for (const [k, wf] of openWireframes.entries()) {
       const sel = k === id;
+      wf.group.visible = isBlueprint || sel;
       wf.wireMat.opacity = sel ? 0.96 : (isBlueprint ? 0.58 : 0.36);
       wf.floorMat.opacity = sel ? 0.24 : 0.06;
       wf.portalMat.opacity = sel ? 0.98 : 0.5;
@@ -1037,7 +1048,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(pickTargets, false);
+      const hits = raycaster.intersectObjects(pickTargets.filter(canPick), false);
       if (hits.length > 0 && hits[0].object.userData?.id) {
         onSelect?.(hits[0].object.userData.id);
       }
@@ -1163,7 +1174,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el) continue;
-      if (!showPlates || !entry.group.visible) {
+      if (!showPlates || !entry.group.visible || (lightingMode !== 'blueprint' && selectedId !== id)) {
         plateOverlay.hide(el);
         continue;
       }
