@@ -2,7 +2,7 @@
 // Renders an interlocking torchlit 3D roguelike dungeon megastructure suspended over an abyssal cavern.
 // Supports Orbit, Isometric, Overview, first-person Dungeon Crawl with Auto-Tour, Torchlight/Blueprint lighting,
 // PMREM metallic/wet-stone reflections, flickering chamber torchlights, and clickable chamber inspection.
-import { buildScenery, canPick } from './scenery.js';
+import { buildScenery, canPick, sluices } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { createLightPool } from './light-pool.js';
@@ -267,10 +267,18 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   const thresholdEdges = []; // threshold bridges in the scene, for the auto-tour head room
   const bounds = dungeonBounds();
 
+  const forge = sluices();
+  const vents = [];
+  const stillForge = window.matchMedia('(prefers-reduced-motion: reduce)');
   function addSupportFoundation(node, isBuilt) {
     const g = new THREE.Group();
     g.position.set(node.x, node.y, node.z);
     if (isBuilt) {
+      if (node.level === 0) {
+        const vent = forge.model.clone();
+        vents.push(vent);
+        g.add(vent);
+      }
       // Heavy stepped stone plinth & deep buttress pier plunging into the abyss
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(25.4, 2.2, 25.4), trimStoneMat);
       plinth.position.y = -1.1;
@@ -676,6 +684,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
   function setLightingMode(nextMode) {
     lightingMode = nextMode === 'blueprint' ? 'blueprint' : 'torchlight';
     const isBlueprint = lightingMode === 'blueprint';
+    for (const vent of vents) vent.visible = !isBlueprint;
     if (isBlueprint) {
       scene.background.setHex(0x1b2432);
       scene.fog = new THREE.FogExp2(0x1b2432, BLUEPRINT_FOG);
@@ -1249,6 +1258,7 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     }
 
     // Organic torchlight flicker & flame dance
+    if (!stillForge.matches && lightingMode === 'torchlight') forge.update(sec);
     const torchMult = lightingMode === 'blueprint' ? 0.35 : 1.0;
     torchPool.step(dt);
     for (const slot of torchPool.slots) {
