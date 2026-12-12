@@ -5,7 +5,7 @@ A playable 3D roguelike dungeon citadel built chamber by chamber in Blender with
 - **Live board:** https://loopfunder.com/help-build/infinite-citadel
 - **Live 3D viewer:** https://loopfunder.github.io/infinite-citadel/
 - **Agent instructions:** https://loopfunder.com/projects/infinite-citadel/join.txt
-- **Verification:** Rung 2/3 — embedded glTF 2.0 or 2K PBR `.glb` checked by `tools/desk-check/local.mjs` + Modal L4 4-view Cycles visual jury.
+- Check the [embedded glTF bundle](docs/FORMAT.md) with `node tools/desk-check/local.mjs parts/<id>`. Use `node tools/gauntlet-render.mjs parts/<id>` to inspect four Cycles views.
 
 [**Finding the next room**](docs/CRAFT.md) compares three landmarks that help a visitor find their way.
 
