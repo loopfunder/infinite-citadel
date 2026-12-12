@@ -94,6 +94,15 @@ export function chamberNode(id) {
   return NODE_MAP.get(id) ?? null;
 }
 
+// Focus the workbench from inside the laboratory alcove. The standard
+// position puts the near plane through the moulding when looking around.
+export function chamberCrawlView(node) {
+  if (node.id === 'p004') {
+    return { x: node.x + 0.46, y: node.y + 3.17, z: node.z - 7.42, yaw: -0.061, pitch: 0.145 };
+  }
+  return { x: node.x, y: node.y + node.walkY, z: node.z - 8.5, yaw: 0, pitch: 0.05 };
+}
+
 export function chamberLinks() {
   const seen = new Set();
   const edges = [];
@@ -151,7 +160,9 @@ export const AUTO_TOUR_WAYPOINTS = Object.freeze([
   { pos: [0, 4.8, 17.5], look: [0, 4.5, 32], label: 'Entering Sunken Cistern Crossing' },
   { pos: [0, 4.9, 28.0], look: [2.2, 4.1, 44], label: 'Sunken Cistern Crossing' },
   { pos: [0, 4.4, 38.5], look: [0, 3.8, 56], label: 'Crossing South Threshold Arch' },
-  { pos: [0, 3.1, 47.0], look: [0, 4.2, 62], label: 'Hall of the Iron Pendulums' },
+  // Approach from the clear side of the first low pendulum. The camera
+  // returns to centre by the next bay, including on wide screens.
+  { pos: [0.78, 3.1, 47.0], look: [0, 4.2, 62], label: 'Hall of the Iron Pendulums' },
   { pos: [0, 3.0, 56.0], look: [0, 5.2, 69], label: 'Beneath the Iron Pendulums' },
   { pos: [0, 3.4, 67.5], look: [0, 4.2, 56], label: 'Looking Back Through the Pendulums' },
   { pos: [0, 4.8, 34.0], look: [0, 4.4, 18], label: 'Returning Across the Cistern' },
@@ -193,6 +204,31 @@ export function tourEyeFloor(x, z, edges, { clearance = 1.5 } = {}) {
     floor = Math.max(floor, need * s);
   }
   return floor;
+}
+
+// At each end of the tour a straight blend between opposite look points
+// would aim through the zenith and suddenly reverse the horizon. Sweep
+// around the room instead, preserving eye position and waypoint timing.
+export function sampleAutoTour(segment, t, edges) {
+  const a = AUTO_TOUR_WAYPOINTS[segment];
+  const b = AUTO_TOUR_WAYPOINTS[(segment + 1) % AUTO_TOUR_WAYPOINTS.length];
+  const smooth = t * t * (3 - 2 * t);
+  const blend = (u, v) => u + (v - u) * smooth;
+  const eye = a.pos.map((v, i) => blend(v, b.pos[i]));
+  const look = a.look.map((v, i) => blend(v, b.look[i]));
+  const dz0 = a.look[2] - a.pos[2];
+  const dz1 = b.look[2] - b.pos[2];
+  if (dz0 * dz1 < 0) {
+    const reach = blend(Math.abs(dz0), Math.abs(dz1)) * Math.sign(dz0);
+    look[0] += Math.sin(Math.PI * smooth) * reach;
+    look[2] = eye[2] + Math.cos(Math.PI * smooth) * reach;
+  }
+
+  // Rise over the threshold decks and curbs, carrying the gaze with us.
+  const lift = Math.max(0, tourEyeFloor(eye[0], eye[2], edges) - eye[1]);
+  eye[1] += lift;
+  look[1] += lift * 0.8;
+  return { eye, look };
 }
 
 // The torchlit rig is tuned for standing inside a chamber. Seen from outside and far away the same

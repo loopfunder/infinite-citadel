@@ -14,13 +14,14 @@ import {
   CHAMBER_FOOTPRINT,
   CHAMBER_HEIGHT,
   DUNGEON_NODES,
+  chamberCrawlView,
   chamberLinks,
   chamberNode,
   THRESHOLD,
   dungeonBounds,
   exteriorLightScale,
   thresholdDeckTop,
-  tourEyeFloor,
+  sampleAutoTour,
 } from './dungeon-graph.js';
 
 const TIER_WIRE_COLORS = {
@@ -966,9 +967,10 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     onTourStatus?.(false, '');
     activePreset = null;
     if (mode === 'crawl') {
-      crawlPos.set(node.x, node.y + node.walkY, node.z - 8.5);
-      crawlYaw = 0;
-      crawlPitch = 0.05;
+      const view = chamberCrawlView(node);
+      crawlPos.set(view.x, view.y, view.z);
+      crawlYaw = view.yaw;
+      crawlPitch = view.pitch;
       syncCamera();
       return;
     }
@@ -1210,21 +1212,10 @@ export function createDungeonViewer({ container, plateLayer, onSelect, onModeCha
     const count = AUTO_TOUR_WAYPOINTS.length;
     tourProgress = (tourProgress + dt * 0.22) % count;
     const i0 = Math.floor(tourProgress);
-    const i1 = (i0 + 1) % count;
-    const t = tourProgress - i0;
-    const smooth = t * t * (3 - 2 * t);
     const w0 = AUTO_TOUR_WAYPOINTS[i0];
-    const w1 = AUTO_TOUR_WAYPOINTS[i1];
-
-    tourPosVec.set(...w0.pos).lerp(new THREE.Vector3(...w1.pos), smooth);
-    tourLookVec.set(...w0.look).lerp(new THREE.Vector3(...w1.look), smooth);
-    // Rise over the threshold decks and curbs instead of skimming them at knee height.
-    const eyeFloor = tourEyeFloor(tourPosVec.x, tourPosVec.z, thresholdEdges);
-    if (tourPosVec.y < eyeFloor) {
-      const lift = eyeFloor - tourPosVec.y;
-      tourPosVec.y += lift;
-      tourLookVec.y += lift * 0.8;
-    }
+    const { eye, look } = sampleAutoTour(i0, tourProgress - i0, thresholdEdges);
+    tourPosVec.set(...eye);
+    tourLookVec.set(...look);
     crawlPos.copy(tourPosVec);
 
     const dir = tourLookVec.clone().sub(tourPosVec).normalize();
