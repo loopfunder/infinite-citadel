@@ -9,6 +9,8 @@ A playable 3D roguelike dungeon citadel built chamber by chamber in Blender with
 
 [**Finding the next room**](docs/CRAFT.md) compares three landmarks that help a visitor find their way.
 
+[**The garnet chamber**](docs/SCENE.md) · 7 models in one scene, with maker credits and original files.
+
 ## Use these chambers
 
 Each built piece is CC0-1.0 or CC-BY-4.0, given per piece; pieces under a licence other than CC0-1.0 require credit. To build with them:
