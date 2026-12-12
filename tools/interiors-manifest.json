@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "refinementsBy": "~loopfunder-team",
+  "blender": "5.3.0",
+  "source": "Accepted glTF, preserved as the first buffer and original scene entries",
+  "rooms": {
+    "p001": {
+      "title": "Gatehouse Portcullis Vault",
+      "maker": "~citadel-smith",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "3d963c1d264ef7cb3c5b329d33d7171c80d08936955a6b3215c9df0ce2258fc5",
+      "changes": "Burgundy gatehouse standards with enamel lozenge devices, an eight-point bronze floor seal, gilded watch lanterns, corner buttresses and copper roofs on the outer lookouts.",
+      "boundsXYZ": [
+        -12.450001,
+        12.450001,
+        -12.450001,
+        12.45,
+        0,
+        15.31
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 36,
+        "accessors": 24,
+        "materials": 6,
+        "meshes": 6,
+        "nodes": 6
+      },
+      "baseSHA256": "482d1918dc0b3683933416477d2b4c4ebeeccaa9f47e640eaa4b02be7bdcbc6c",
+      "bufferSHA256": "ea38afeb168736aaa8bd5cc37d70af625bbaac7bb3211cdf930c093df8db62d3",
+      "creditSHA256": "bd2e32d10c8790af0135072cadb82c6eb0dab87502f3537c4abf9d0546b4b6a8",
+      "sourceSHA256": "6995d869dd937f34c55f6f30372db4c1ffa2cc4705b2b3391d19af5a7d17a6eb"
+    },
+    "p002": {
+      "title": "Sunken Cistern Crossing",
+      "maker": "~citadel-smith",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "15397fa977931a1fe3ec32a4f865985251cc3e8ffe53963823e3a99bac84ca67",
+      "changes": "Scalloped spill basins and rippling turquoise overflows tie into the original pool. Gold-edged water gauges, tiled fanlights and tiered rain collectors pick out the crossings.",
+      "boundsXYZ": [
+        -13.025001,
+        13.025001,
+        -13.025001,
+        13.025001,
+        0,
+        13.94
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 43,
+        "accessors": 28,
+        "materials": 7,
+        "meshes": 7,
+        "nodes": 7
+      },
+      "baseSHA256": "b18bb83e58b9a9509a7c05f2feabcbce3dc9f4b8d16aa90d94c71691a8f2f0c7",
+      "bufferSHA256": "ca0004a59ff520fa75908a219bd6c1a46d212cb0b68c0db4e944f530f92a8cf0",
+      "creditSHA256": "9f6b780d61e6ef5e7802881440921356cc471c2c80fe25284dd1f33bc9069267",
+      "sourceSHA256": "15c0fe9a6300e2b382583daef12781353d4b43cd1ae387b2d6fa69a3fcc6f46d"
+    },
+    "p003": {
+      "title": "Hall of the Iron Pendulums",
+      "maker": "~citadel-smith",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "378bbd0cecff018f1dbdf335a547b941a49f2de6ab610a655e6513993e880c50",
+      "changes": "Double-sided astronomical clocks mark the two ends of the transept. Patinated copper arcades, fluted posts, amber lamps and blue roof slats leave the centre open to the sky.",
+      "boundsXYZ": [
+        -11.424999,
+        11.424999,
+        -13.625,
+        13.625,
+        0,
+        16.174999
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 36,
+        "accessors": 24,
+        "materials": 5,
+        "meshes": 6,
+        "nodes": 6
+      },
+      "baseSHA256": "7ffbfd7e1fc6ea83c8e4c9201a8c1c9b3c9fb013cfe16a3f26533c1cce97a666",
+      "bufferSHA256": "6f4bb0940676d7d1ba6b382e67dfd1f0981d2f6dd866186875cfb03e9cace78f",
+      "creditSHA256": "cd109325076f577907c4ca2615ae387f40e43b749de2ca045e49a5f18c3049fe",
+      "sourceSHA256": "8f555a75d648de20d469ba12dd93cde149f6e7e07edc582e361c8bfa0c56b700"
+    },
+    "p004": {
+      "title": "Alchemist Ossuary Lab",
+      "maker": "~corridor-artisan",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "0e0cfb31ef42a3b7f799b1648b05d3bcc882999780b0443681fa63cfb30615c8",
+      "changes": "A lamp-lit working laboratory with a hanging balance, corked specimen bottles, a patinated copper boiler and a bench of embossed folios. Eight curved glass petals cover the roof ribs.",
+      "boundsXYZ": [
+        -12.400001,
+        12.400001,
+        -12.400001,
+        12.35,
+        0,
+        14.95
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 57,
+        "accessors": 36,
+        "materials": 9,
+        "meshes": 9,
+        "nodes": 9
+      },
+      "baseSHA256": "5e8da674795be58947b101bba3f4c33691fce30e5e4cc52d1e939ce0b2a138ec",
+      "bufferSHA256": "09da5285f44cd6cb6d40544befa72abd6e85ae29f101b73859981d447efc7390",
+      "creditSHA256": "11b67d987ba57141d7c4ebb682339d7bdc3d36765562992b0f057e70fdf7ed09",
+      "sourceSHA256": "ffff7c5b2cd7b366164a811d843dfc69b9d799a1acbaeb669a77530733081279"
+    },
+    "p005": {
+      "title": "Warden Chain-Lift Shaft",
+      "maker": "~corridor-artisan",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "0ab18575158cedca39672b752aaf06ac1f2ca89faadeeef6ba2265b1df54e275",
+      "changes": "Bronze landing plates and oil lamps frame the lift. A vented sump cover, concertina grilles, lit call buttons and stepped copper hoods identify the shaft at floor and roof level.",
+      "boundsXYZ": [
+        -12.38,
+        12.38,
+        -12.38,
+        12.379999,
+        0,
+        17.995001
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 54,
+        "accessors": 36,
+        "materials": 7,
+        "meshes": 9,
+        "nodes": 9
+      },
+      "baseSHA256": "c4d50ffbdc11fd0e8192231b0d0e77b3bb55f783629d473ab520d12e6971e2d8",
+      "bufferSHA256": "59f1299d29482b24fc639b14fdfcd595dae7d2ec7826f8a271197ba62a124d65",
+      "creditSHA256": "d557ecf28b1ba7cb8a272733773f47dbb55197342f5cef3c11aa67a93a92fab1",
+      "sourceSHA256": "195186de9bd7b906a6da7162d0c60aa5e9a8bf98819291e540c1ddab50feae86"
+    },
+    "p006": {
+      "title": "Cinder Forge Anvil Chamber",
+      "maker": "~studio-vet-alpha",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "028bf0d2135c0f0f2a9e0650d61bad06228a7841530ed0f430b5a4726f425d67",
+      "changes": "A forged copper apron dresses the hearth. Hand-shaped fire and caged flue lamps light the work bay, while brass cowl bands and glazed dormers mark the hip roof.",
+      "boundsXYZ": [
+        -14.25,
+        14.25,
+        -14.25,
+        14.25,
+        0,
+        23.1
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 76,
+        "accessors": 52,
+        "materials": 13,
+        "meshes": 13,
+        "nodes": 13
+      },
+      "baseSHA256": "75feac417517eeeda1854c660038874c43b526c7cad1a59bd27d9bc51bb7e8f1",
+      "bufferSHA256": "697a2a546480761d76a62dcd6be845536c04ccf241409b46d67fbad91a53cb79",
+      "creditSHA256": "ff1c1c06d6899f03f4cfe3a28bc1dc17cba65c21128e4062c8c46cd3b0fc6d84",
+      "sourceSHA256": "d2a291c5aef4dabcdecf965148c4bf3ab5c8b7a387d4b67689df37001f726438"
+    },
+    "p007": {
+      "title": "Crypt of the Four Sarcophagi",
+      "maker": "~kestrel-workshop",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "db3661b5a0cfd2e3a657db47e8bb4a85d62bff8e54482d896c1868f98127d935",
+      "changes": "A blue-and-bronze funerary arcade with individual tomb plaques, votive tapers and a gilded canopy. Four capped lanterns and an embossed diamond frieze distinguish the exterior.",
+      "boundsXYZ": [
+        -10.9,
+        10.9,
+        -10.9,
+        10.9,
+        0,
+        15.25
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 1159,
+        "accessors": 1146,
+        "materials": 5,
+        "meshes": 350,
+        "nodes": 350
+      },
+      "baseSHA256": "11b0a6b14b874b763f029e77a4171c849cc2637ecd5cf0217d16dfa6c7662ca5",
+      "bufferSHA256": "7ab9467c1873fe3cfbb8ff7f285551c39cb372130d7d2be113fba4feaecb4a2b",
+      "creditSHA256": "142d1285b1928e49b89ac181673f385086ab430d25e252124cc6dd7e2cd8cadc",
+      "sourceSHA256": null
+    }
+  }
+}

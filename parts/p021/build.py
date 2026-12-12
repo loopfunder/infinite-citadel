@@ -621,7 +621,7 @@ def overflows():
     # A pair of gooseneck returns run down the outboard face of each wall.
     # Directional straps tie the lead to the stone. Planar caps project
     # just enough to catch oblique light on the reverse approach.
-    for z,w in ((.596,1.194),(1.79,.261),(8.875,.416),(9.19,.228)):
+    for z,w in ((.597,1.194),(1.79,.261),(8.875,.416),(9.19,.228)):
         box(M if z<1 or z>9 else S,(0,3.46,z),(7.964,.824,w),I,.104)
     for s in SIDES:
         t=place(2.697*s,0,0,pi/2)
@@ -670,7 +670,7 @@ def handrails():
 def overflow_sheet():
     # The green sheet runs down a solid wet stone apron. A few fine
     # streaks of foam trace the current and turn out at the foot.
-    strut(M,(0,-.734,1.116),(0,-3.641,.126),3.311,.273)
+    strut(M,(0,-.734,1.116),(0,-3.641,.131),3.311,.273)
     n,m=16,8
     pts,fs=[],[]
     for j in range(m):
