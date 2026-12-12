@@ -31,5 +31,5 @@
   <text x="220" y="144" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.6" fill="#7c879a">28m PITCH</text>
 
   <text x="12" y="168" font-family="ui-monospace,monospace" font-size="7.4" fill="#a8b1c2">CHAMBER P025 · EAST SANCTUM</text>
-  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.4" font-weight="700" fill="#e27aa0">OPEN</text>
+  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.4" font-weight="700" fill="#f0a64b">BUILT</text>
 </svg>
