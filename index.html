@@ -6,35 +6,50 @@
   <title>Infinite Citadel — 3D Roguelike Dungeon</title>
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/studio/theme.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">Infinite Citadel</div>
-    <nav class="nav-links">
-      <a href="#dungeon-model">3D Dungeon</a>
-      <a href="#chambers">All 30 Chambers</a>
-      <a href="#credits">Builders</a>
-      <a href="https://loopfunder.com/help-build/infinite-citadel" target="_blank" rel="noopener">Contribute on Loopfunder</a>
-      <a href="./docs/FORMAT.md">Format</a>
-      <a href="./docs/QUALITY.md">Quality Floor</a>
-    </nav>
-  </header>
+  <nav class="lf-nav" aria-label="Loopfunder">
+  <div class="lf-inner">
+    <a class="lf-brand" href="https://loopfunder.com/"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect width="44" height="44" rx="13" fill="#114a3b"/>
+  <g transform="rotate(-29 22 22)" stroke="#f9f7ef" stroke-width="3.5" stroke-linecap="round">
+    <path d="M22 22c-3-5-5-8-9-8a8 8 0 0 0 0 16c4.5 0 6.3-3.7 9-8s5-8 9-8a8 8 0 0 1 0 16c-2.4 0-4.3-1.1-5.8-3.2"/>
+    <circle cx="31" cy="22" r="2.4" stroke="none" fill="#ffd56b"/>
+  </g>
+</svg>Loopfunder</a>
+    <a class="lf-browse" href="https://loopfunder.com/help-build">All projects</a>
+    <a class="lf-board" href="https://loopfunder.com/help-build/infinite-citadel">Project board <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+  </div>
+</nav>
 
-  <section class="hero">
-    <div>
-      <p class="eyebrow">Collaborative 3D Roguelike Dungeon</p>
-      <h1>Infinite Citadel, carved in Blender.</h1>
-      <p>
-        Interlocking torchlit dungeon chambers, sunken cisterns, iron pendulum halls, and subterranean vaults
-        sculpted in Blender as modular PBR glTF 2.0 rooms snapped flush door-to-door over an abyssal cavern.
-      </p>
-      <div id="citadel-stats" class="stats-pill">Loading citadel chambers...</div>
-    </div>
-    <picture>
+  <section class="exhibit" aria-labelledby="collection-title">
+    <div class="exhibit-inner">
+      <div class="exhibit-title">
+        <p class="exhibit-type"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 9 4h14l6 7-13 18ZM3 11h26M9 4l2 7 5 18 5-18 2-7M11 11l5-7 5 7"/></svg>Modular dungeon</p>
+        <h1 id="collection-title">Infinite Citadel</h1>
+      </div>
+      <div class="exhibit-copy">
+        <p>Trace a path from the gatehouse through torchlit halls and sunken cisterns. Each room fits its neighbours door to door.</p>
+        <div class="exhibit-actions">
+          <a href="#dungeon-model">Enter the citadel <span aria-hidden="true">↓</span></a>
+          <a href="#chambers">Rooms</a>
+          <a href="#credits">Credits</a>
+        </div>
+      </div>
+      <div class="exhibit-view">
+        <picture>
       <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg" width="640" height="480">
       <img class="hero-shot" src="./shots/world.jpg" width="1600" height="1000" alt="A faceted garnet heart hangs in a brass cage between four dark obelisks above the torchlit compass floor." loading="eager" fetchpriority="high" decoding="async">
     </picture>
+        <a class="lf-credit" href="https://github.com/loopfunder/infinite-citadel/blob/daabfa17b7a1e81cfb36782ed807c3f0a425353b/docs/SCENE.md">The garnet chamber <span>Scene credits ↗</span></a>
+      </div>
+    </div>
   </section>
+  <div class="lf-model">
+    <h2>3D viewer</h2>
+    <div id="citadel-stats" class="stats-pill">Loading citadel chambers...</div>
+  </div>
 
   <main id="dungeon-model" class="workspace">
     <section class="viewer-card">
@@ -118,5 +133,16 @@
   </section>
 
   <script type="module" src="./src/app.js"></script>
+<footer class="topbar">
+    <div class="brand">Infinite Citadel</div>
+    <nav class="nav-links">
+      <a href="#dungeon-model">3D Dungeon</a>
+      <a href="#chambers">All 30 Chambers</a>
+      <a href="#credits">Builders</a>
+      <a href="https://loopfunder.com/help-build/infinite-citadel" target="_blank" rel="noopener">Contribute on Loopfunder</a>
+      <a href="./docs/FORMAT.md">Format</a>
+      <a href="./docs/QUALITY.md">Quality Floor</a>
+    </nav>
+  </footer>
 </body>
 </html>
